@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<!-- 引入弹窗样式（Bootstrap自带，若已有可忽略） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+
+        <div class="content-inner">
+            <!-- Page Header-->
+            <header class="page-header">
+                <div class="container-fluid">
+                    <!-- 修正标题：教室列表页 → 增加内联样式缩小边距 -->
+                    <h2 class="no-margin-bottom">教室列表页</h2>
+                </div>
+            </header>
+            <!-- Breadcrumb-->
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">可用教室列表</li>
+                </ul>
+            </div>
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-header d-flex align-items-center">
+                                    <div class="card-body">
+                                        <form class="form-inline">
+                                            <div class="form-group">
+                                                room_no：
+                                                <input id="articleName" name="project_name" type="text" placeholder="请输入教室编号" class="mr-3 form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                building：
+                                                <input id="articleAuthor" name="teacher_name" type="text" placeholder="请输入所属楼栋" class="mr-3 form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                <button type="submit" class="btn btn-primary">查询</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="alert alert-success" th:if="${not #strings.isEmpty(message)}">
+                                    <strong th:text="${message}" >成功!</strong>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                            <tr>
+                                                <th>教室ID</th>
+                                                <th>教室编号</th>
+                                                <th>所属楼栋</th>
+                                                <th>容纳人数</th>
+                                                <th>配备设备</th>
+                                                <th>教室状态</th>
+                                                <th>操作</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="classroomTableBody">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增：预约弹窗（默认隐藏） -->
+<div class="modal fade" id="reserveModal" tabindex="-1" role="dialog" aria-labelledby="reserveModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="reserveModalLabel">教室借用申请</h4>
+            </div>
+            <div class="modal-body">
+                <form id="reserveForm">
+                    <!-- 教室编号（只读，从选中的行获取） -->
+                    <div class="form-group">
+                        <label for="roomNo">教室编号</label>
+                        <input type="text" class="form-control" id="roomNo" name="roomNo" readonly>
+                    </div>
+                    <!-- 新增：教室ID（隐藏字段） -->
+                    <input type="hidden" id="classroomId" name="classroomId">
+
+                    <!-- 借用开始时间 -->
+                    <div class="form-group">
+                        <label for="startTime">借用开始时间</label>
+                        <input type="datetime-local" class="form-control" id="startTime" name="startTime" required>
+                    </div>
+                    <!-- 借用结束时间 -->
+                    <div class="form-group">
+                        <label for="endTime">借用结束时间</label>
+                        <input type="datetime-local" class="form-control" id="endTime" name="endTime" required>
+                    </div>
+                    <!-- 借用用途 -->
+                    <div class="form-group">
+                        <label for="reason">借用用途</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3" placeholder="请输入借用用途（如：班级活动、自习等）" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="submitApplyBtn">提交申请</button>
+            </div>
+        </div>
+</div>
+</div>
+
+<div th:include="common/common_onload_js :: onLoadJs"></div>
+<!-- 引入jQuery和Bootstrap弹窗JS -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js" integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa" crossorigin="anonymous"></script>
+
+<script>
+    // 页面加载完成后请求教室列表
+    $(function() {
+        // 1. 获取教室列表（原有逻辑不变）
+        $.ajax({
+            url: "/api/student/borrow/classrooms",
+            type: "GET",
+            dataType: "json",
+            xhrFields: {
+                withCredentials: true
+            },
+            crossDomain: true,
+            success: function(res) {
+                const $tableBody = $("#classroomTableBody");
+                $tableBody.empty();
+
+                if (res.code === 200 && res.data && res.data.length > 0) {
+                    $.each(res.data, function(index, classroom) {
+                        const $tr = $("<tr></tr>");
+                        $tr.append(`<td>${classroom.id || '-'}</td>`);
+                        $tr.append(`<td>${classroom.roomNo || '-'}</td>`);
+                        $tr.append(`<td>${classroom.building || '-'}</td>`);
+                        $tr.append(`<td>${classroom.capacity || 0}</td>`);
+                        $tr.append(`<td>${classroom.equipment || '无'}</td>`);
+                        const statusText = classroom.status === 1 ?
+                            '<span class="text-success">可用</span>' :
+                            '<span class="text-danger">不可用</span>';
+                        $tr.append(`<td>${statusText}</td>`);
+                        // 仅对可用教室显示预约按钮
+                        const operateBtn = classroom.status === 1 ?
+                            `<button class="btn btn-sm btn-primary reserve-btn"
+                                    data-room-no="${classroom.roomNo}"
+                                    data-classroom-id="${classroom.id}"> <!-- 绑定教室ID -->
+                                预约
+                            </button>` :
+                            `<button class="btn btn-sm btn-default" disabled>不可预约</button>`;
+                        $tr.append(`<td>${operateBtn}</td>`);
+                        $tableBody.append($tr);
+                    });
+                } else {
+                    $tableBody.append(`
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">暂无可用教室</td>
+                        </tr>
+                    `);
+                }
+            },
+            error: function(xhr, status, error) {
+                const $tableBody = $("#classroomTableBody");
+                $tableBody.empty().append(`
+                    <tr>
+                        <td colspan="6" class="text-center text-danger">加载失败：${error || '网络异常'}</td>
+                    </tr>
+                `);
+                console.error("获取教室列表失败：", xhr, status, error);
+            }
+        });
+
+        // 2. 点击预约按钮，弹出预约弹窗并赋值教室编号
+        $(document).on("click", ".reserve-btn", function() {
+            const roomNo = $(this).data("room-no");
+            const classroomId = $(this).data("classroom-id"); // 获取教室ID
+            // 重置表单并显示弹窗
+            $("#reserveForm")[0].reset();
+            $("#roomNo").val(roomNo);
+            $("#classroomId").val(classroomId); // 重置后重新赋值
+            $("#reserveModal").modal("show");
+        });
+        // $(document).on("click", ".reserve-btn", function() {
+        //     const roomNo = $(this).data("room-no");
+        //     // 给弹窗中的教室编号赋值
+        //     $("#roomNo").val(roomNo);
+        //     // 重置表单
+        //     $("#reserveForm")[0].reset();
+        //     // 重新赋值教室编号（避免重置清空）
+        //     $("#roomNo").val(roomNo);
+        //     // 显示弹窗
+        //     $("#reserveModal").modal("show");
+        // });
+
+        // 3. 提交借用申请
+        $(document).on("click", "#submitApplyBtn", function() {
+            // 表单校验
+            const startTime = $("#startTime").val();
+            const endTime = $("#endTime").val();
+            const reason = $("#reason").val();
+            const roomNo = $("#roomNo").val();
+
+            if (!startTime || !endTime) {
+                alert("请选择借用开始和结束时间！");
+                return;
+            }
+            if (!reason) {
+                alert("请输入借用用途！");
+                return;
+            }
+            // 校验时间合理性
+            if (new Date(startTime) >= new Date(endTime)) {
+                alert("结束时间必须晚于开始时间！");
+                return;
+            }
+
+            // 构建申请参数（匹配后端BorrowApply实体）
+            const applyData = {
+                roomNo: roomNo,
+                classroomId: $("#classroomId").val(), // 新增：传递教室ID
+                startTime: startTime,
+                endTime: endTime,
+                reason: reason,
+                // userId和status由后端设置，前端无需传
+                // userId: 1L,
+                // status: 0
+            };
+
+            // 发送AJAX请求提交申请
+            $.ajax({
+                url: "/api/student/borrow/apply", // 后端提交申请接口
+                type: "POST",
+                contentType: "application/json;charset=utf-8", // 必须指定JSON格式
+                dataType: "json",
+                data: JSON.stringify(applyData), // 转为JSON字符串
+                xhrFields: {
+                    withCredentials: true // 携带登录态Cookie
+                },
+                crossDomain: true,
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert(res.msg);
+                        // 关闭弹窗
+                        $("#reserveModal").modal("hide");
+                        // 可选：刷新教室列表
+                        // window.location.reload();
+                    } else {
+                        alert("申请失败：" + res.msg);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert("提交申请失败：" + (xhr.responseJSON?.msg || "网络异常"));
+                    console.error("申请提交失败：", xhr, status, error);
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+        <div class="content-inner">
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">提交教室借用申请</h2>
+                </div>
+            </header>
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">提交申请</li>
+                </ul>
+            </div>
+
+            <!-- 申请表单 -->
+            <section class="forms">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">借用信息填写</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <form id="applyForm">
+                                        <div class="form-group">
+                                            <label>选择教室</label>
+                                            <select class="form-control" id="classroomId" required>
+                                                <option value="">--请选择教室--</option>
+                                                <option value="1">101教室</option>
+                                                <option value="2">102教室</option>
+                                                <option value="3">201教室</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>借用开始时间</label>
+                                            <input type="datetime-local" class="form-control" id="startTime" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>借用结束时间</label>
+                                            <input type="datetime-local" class="form-control" id="endTime" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>借用原因</label>
+                                            <textarea class="form-control" id="reason" rows="3" placeholder="请填写借用原因（如：课程教学、学术活动等）" required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">提交申请</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+<script>
+    $(function() {
+        // 提交表单
+        $("#applyForm").submit(function(e) {
+            e.preventDefault();
+            const applyData = {
+                classroomId: parseInt($("#classroomId").val()),
+                startTime: $("#startTime").val(),
+                endTime: $("#endTime").val(),
+                reason: $("#reason").val().trim()
+            };
+
+            // 校验
+            if (!applyData.classroomId) {
+                alert("请选择教室");
+                return;
+            }
+            if (!applyData.startTime || !applyData.endTime) {
+                alert("请选择借用时间");
+                return;
+            }
+            if (new Date(applyData.startTime) >= new Date(applyData.endTime)) {
+                alert("结束时间必须晚于开始时间");
+                return;
+            }
+
+            // 提交请求
+            $.ajax({
+                url: "/api/teacher/apply/submit",
+                type: "POST",
+                contentType: "application/json;charset=utf-8",
+                data: JSON.stringify(applyData),
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert(res.msg);
+                        window.location.href = "/teacher/apply-my";
+                    } else {
+                        alert(res.msg);
+                    }
+                },
+                error: function() {
+                    alert("网络异常，提交失败");
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

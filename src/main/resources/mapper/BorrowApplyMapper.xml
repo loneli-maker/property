@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.BorrowApplyMapper">
+
+    <!-- 新增申请 -->
+    <insert id="insert" parameterType="com.edu.entity.BorrowApply">
+        INSERT INTO borrow_apply
+            (user_id, classroom_id, start_time, end_time, reason, status)
+        VALUES
+            (#{userId}, #{classroomId}, #{startTime}, #{endTime}, #{reason}, #{status})
+    </insert>
+
+<!--    <insert id="submitApply" parameterType="com.edu.entity.ClassroomApply" useGeneratedKeys="true" keyProperty="id">-->
+<!--        INSERT INTO classroom_apply (-->
+<!--            user_id, classroom_id, start_time, end_time,-->
+<!--            reason, status, create_time-->
+<!--        ) VALUES (-->
+<!--                     #{userId}, #{classroomId}, #{startTime}, #{endTime},-->
+<!--                     #{reason}, 0, NOW()-->
+<!--                 )-->
+<!--    </insert>-->
+    <!-- 根据用户ID查询申请记录 -->
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="com.edu.entity.BorrowApply">
+        SELECT
+            id, user_id, classroom_id, start_time, end_time,
+            reason, status, approver_id, approve_time, approve_remark
+        FROM borrow_apply
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询待审批列表 -->
+    <select id="selectPendingList" resultType="com.edu.entity.BorrowApply">
+        SELECT
+            id, user_id, classroom_id, start_time, end_time,
+            reason, status, create_time
+        FROM borrow_apply
+        WHERE status = 0  -- 0表示待审批
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 查询所有申请记录 -->
+    <select id="selectAllRecords" resultType="com.edu.entity.BorrowApply">
+        SELECT
+            id, user_id, classroom_id, start_time, end_time,
+            reason, status, approver_id, approve_time, approve_remark
+        FROM borrow_apply
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 更新审批状态 -->
+    <update id="updateApprovalStatus" parameterType="com.edu.entity.BorrowApply">
+        UPDATE borrow_apply
+        SET
+            status = #{status},
+            approver_id = #{approverId},
+            approve_time = #{approveTime},
+            approve_remark = #{approveRemark}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 获取统计数据 -->
+<!--    <select id="selectStats" resultType="com.edu.entity.StatsDTO">-->
+<!--        SELECT-->
+<!--                (SELECT COUNT(*) FROM borrow_apply WHERE status = 0) AS pendingCount,-->
+<!--                (SELECT COUNT(*) FROM borrow_apply-->
+<!--                 WHERE status IN (1,2) AND DATE(approve_time) = CURDATE()) AS todayApproved-->
+<!--    </select>-->
+
+    <!-- 获取统计数据 -->
+    <select id="selectStats" parameterType="map" resultType="com.edu.entity.StatsDTO">
+    <![CDATA[
+        SELECT
+            -- 待审批数量（固定逻辑）
+            (SELECT COUNT(*) FROM borrow_apply WHERE status = 0) AS pendingCount,
+            -- 审批数量：根据传入的日期查询
+            (SELECT COUNT(*) FROM borrow_apply
+             WHERE status IN (1,2)
+               AND DATE(approve_time) = #{queryDate}  -- 直接匹配日期，简化逻辑
+                ) AS todayApproved
+        ]]>
+</select>
+</mapper>

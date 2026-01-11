@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.TeacherApplyMapper">
+
+    <!-- 结果映射：借用申请 -->
+    <resultMap id="applyResultMap" type="com.edu.entity.BorrowApply">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="classroom_id" property="classroomId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_remark" property="approveRemark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="approve_time" property="approveTime"/> <!-- 补充approve_time映射，避免后续报错 -->
+    </resultMap>
+
+    <!-- 1. 教师提交借用申请 -->
+    <insert id="submitApply" parameterType="com.edu.entity.BorrowApply" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO borrow_apply (
+            user_id, classroom_id, start_time, end_time,
+            reason, status, create_time
+        ) VALUES (
+                     #{userId}, #{classroomId}, #{startTime}, #{endTime},
+                     #{reason}, 0, NOW()
+                 )
+    </insert>
+
+    <!-- 2. 查看教师自己提交的申请 -->
+    <select id="getTeacherApplyList" resultMap="applyResultMap">
+        SELECT * FROM borrow_apply
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="getApprovalList" resultMap="applyResultMap">
+        SELECT
+            a.id,
+            a.user_id,
+            a.classroom_id,
+            a.start_time,
+            a.end_time,
+            a.reason,
+            a.status,
+            a.create_time
+        FROM borrow_apply a
+                 INNER JOIN sys_user u ON a.user_id = u.id
+                 INNER JOIN sys_user_role ur ON u.id = ur.user_id
+                 INNER JOIN sys_role r ON ur.role_id = r.id
+        WHERE
+            a.status = 0  -- 待审批状态
+          AND r.role_code = 'ROLE_STUDENT'  -- 过滤学生角色（根据sys_role表的角色编码）
+        ORDER BY a.create_time ASC;
+    </select>
+    <!-- 3. 查看教师可审批的申请（按学院/权限范围，示例：所有待审批申请） -->
+<!--    <select id="getApprovalList" resultMap="applyResultMap">-->
+<!--        SELECT * FROM borrow_apply-->
+<!--        WHERE status = 0-->
+<!--        ORDER BY create_time ASC-->
+<!--    </select>-->
+
+    <!-- 4. 教师审批申请 -->
+    <update id="approveApply" parameterType="map">
+        UPDATE borrow_apply
+        SET status = #{status},
+            approver_id = #{approverId},
+            approve_remark = #{approveRemark},
+            approve_time = NOW()
+        WHERE id = #{applyId}
+    </update>
+
+    <!-- 5. 查看单个申请详情 -->
+    <select id="getApplyById" resultMap="applyResultMap">
+        SELECT * FROM borrow_apply WHERE id = #{id}
+    </select>
+
+</mapper>

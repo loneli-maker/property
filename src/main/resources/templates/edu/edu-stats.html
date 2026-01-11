@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+<!-- 可选：新增简单样式优化日期选择器布局 -->
+<style>
+    .query-bar {
+        margin-bottom: 20px;
+        padding: 10px;
+        background-color: #f5f5f5;
+        border-radius: 5px;
+    }
+    .panel-body h1 {
+        margin: 20px 0;
+    }
+     section, summary {
+         /*display: block ;*/
+         padding: 0 !important; /* 强制覆盖其他样式 */
+         margin-top: -15px !important; /* 强制覆盖其他样式 */
+     }
+</style>
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+        <div class="content-inner">
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">审批统计</h2>
+                </div>
+            </header>
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">审批统计</li>
+                </ul>
+            </div>
+
+            <!-- 统计卡片 -->
+            <section class="stats">
+                <div class="container-fluid">
+                    <!-- 新增：日期选择器+查询按钮 -->
+                    <div class="row query-bar">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-addon">查询日期</span>
+                                <!-- 默认选中今日，也可改为测试日期如value="2025-12-17" -->
+                                <input type="date" class="form-control" id="queryDate" value="">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-primary" id="queryBtn">查询</button>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 新增：重置按钮（回到今日） -->
+                        <div class="col-md-2">
+                            <button class="btn btn-default" id="resetBtn">查看今日数据</button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">待审批申请</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <h1 id="pendingCount" class="text-center">加载中...</h1>
+                                    <p class="text-center text-muted">等待处理的借用申请数量</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="panel panel-success">
+                                <div class="panel-heading">
+                                    <!-- 改标题为“指定日期审批数量”更准确 -->
+                                    <h3 class="panel-title" id="statsTitle">今日审批数量</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <h1 id="todayApproved" class="text-center">加载中...</h1>
+                                    <p class="text-center text-muted" id="statsDesc">今日已处理的申请数量</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+<script>
+    $(function() {
+        // 后端接口地址
+        const baseUrl = "http://localhost:1002/api/edu";
+
+        // 初始化：日期选择器默认选中今日
+        $(function() {
+            const today = new Date();
+            const y = today.getFullYear();
+            let m = today.getMonth() + 1;
+            let d = today.getDate();
+            // 补零（如 9月→09月）
+            m = m < 10 ? '0' + m : m;
+            d = d < 10 ? '0' + d : d;
+            $("#queryDate").val(y + '-' + m + '-' + d);
+        });
+
+        /**
+         * 加载统计数据
+         * @param {String} queryDate 可选，查询日期（格式：yyyy-MM-dd）
+         */
+        function loadStats(queryDate) {
+            // 重置为加载中状态
+            $("#pendingCount").text("加载中...");
+            $("#todayApproved").text("加载中...");
+
+            // 构造请求参数
+            let requestData = {};
+            if (queryDate) {
+                requestData.queryDate = queryDate;
+                // 更新标题和描述（显示选中的日期）
+                $("#statsTitle").text(queryDate + " 审批数量");
+                $("#statsDesc").text(queryDate + " 已处理的申请数量");
+            } else {
+                // 无日期参数→查今日，恢复默认标题
+                $("#statsTitle").text("今日审批数量");
+                $("#statsDesc").text("今日已处理的申请数量");
+            }
+
+            // 发起AJAX请求
+            $.ajax({
+                url: baseUrl + "/stats",
+                type: "GET",
+                data: requestData, // 传递日期参数给后端
+                dataType: "json",
+                xhrFields: { withCredentials: true }, // 携带Cookie（解决跨域权限）
+                success: function(res) {
+                    console.log("统计接口返回数据：", res);
+                    // 验证返回格式
+                    if (res && res.code === 200 && res.data) {
+                        // 渲染数据（兼容null/undefined）
+                        $("#pendingCount").text(res.data.pendingCount !== undefined ? res.data.pendingCount : 0);
+                        $("#todayApproved").text(res.data.todayApproved !== undefined ? res.data.todayApproved : 0);
+                    } else {
+                        // 接口返回异常（如code≠200）
+                        $("#pendingCount").text("0");
+                        $("#todayApproved").text("0");
+                        alert("查询失败：" + (res.msg || "接口返回异常"));
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // 请求失败（如404/500/网络错误）
+                    console.error("统计接口请求失败：", status, error);
+                    console.error("响应内容：", xhr.responseText);
+                    $("#pendingCount").text("加载失败");
+                    $("#todayApproved").text("加载失败");
+                    // 友好提示
+                    let errorMsg = "请求失败：";
+                    if (xhr.status === 403) {
+                        errorMsg += "权限不足，请重新登录";
+                    } else if (xhr.status === 404) {
+                        errorMsg += "接口地址不存在";
+                    } else if (xhr.status === 500) {
+                        errorMsg += "服务器内部错误";
+                    } else {
+                        errorMsg += error || "网络异常";
+                    }
+                    alert(errorMsg);
+                }
+            });
+        }
+
+        // 初始化加载：默认查今日数据
+        loadStats();
+
+        // 绑定查询按钮点击事件
+        $("#queryBtn").click(function() {
+            const date = $("#queryDate").val().trim();
+            if (!date) {
+                alert("请选择要查询的日期！");
+                return;
+            }
+            // 加载选中日期的统计数据
+            loadStats(date);
+        });
+
+        // 绑定重置按钮点击事件（回到今日）
+        $("#resetBtn").click(function() {
+            // 重置日期选择器为今日
+            const today = new Date();
+            const y = today.getFullYear();
+            let m = today.getMonth() + 1;
+            let d = today.getDate();
+            m = m < 10 ? '0' + m : m;
+            d = d < 10 ? '0' + d : d;
+            const todayStr = y + '-' + m + '-' + d;
+            $("#queryDate").val(todayStr);
+            // 加载今日数据
+            loadStats();
+        });
+
+        // 可选：绑定日期选择器回车事件（按回车直接查询）
+        $("#queryDate").keypress(function(e) {
+            if (e.which === 13) { // 回车键
+                $("#queryBtn").click();
+            }
+        });
+    });
+</script>
+</body>
+</html>

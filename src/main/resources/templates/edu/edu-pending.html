@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<!-- Bootstrap3 默认样式，无需额外引入 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+<style>
+    section, summary {
+        /*display: block ;*/
+        padding: 0 !important; /* 强制覆盖其他样式 */
+        margin-top: -15px !important; /* 强制覆盖其他样式 */
+    }
+</style>
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+        <div class="content-inner">
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">待审批申请</h2>
+                </div>
+            </header>
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">待审批申请</li>
+                </ul>
+            </div>
+
+            <!-- 待审批列表 -->
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">待处理申请</h3>
+                                    <!-- 新增：每页条数配置下拉框 -->
+                                    <div class="pull-right">
+                                        <select class="form-control input-sm" id="pendingPageSize" style="width: 90px;">
+                                            <option value="5">5条/页</option>
+                                            <option value="8" selected>8条/页</option>
+                                            <option value="10">10条/页</option>
+                                            <option value="20">20条/页</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>申请ID</th>
+                                                <th>申请人ID</th>
+                                                <th>教室ID</th>
+                                                <th>借用时间</th>
+                                                <th>借用原因</th>
+                                                <th>操作</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="pendingTableBody">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- 分页控件（Bootstrap3 样式） -->
+                                    <div class="text-center" id="pendingPagination">
+                                        <ul class="pagination"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 审批弹窗 -->
+<div class="modal fade" id="approveModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">审批申请</h4>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="applyId">
+                <div class="form-group">
+                    <label>审批结果</label>
+                    <select class="form-control" id="approveStatus" required>
+                        <option value="1">通过</option>
+                        <option value="2">驳回</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>审批备注</label>
+                    <textarea class="form-control" id="approveRemark" rows="3" placeholder="填写审批备注"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="submitApprove">提交审批</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+<script>
+    $(function() {
+        const baseUrl = "http://localhost:1002/api/edu";
+        // 分页核心配置
+        let pendingPage = 1;    // 当前页
+        let pageSize = 8;      // 每页条数（默认10，可改为5/20）
+        let pendingTotal = 0;   // 总条数
+
+        // 监听每页条数选择框变化
+        $("#pendingPageSize").change(function() {
+            pageSize = parseInt($(this).val());
+            pendingPage = 1; // 切换条数后重置为第一页
+            loadPendingList(pendingPage);
+        });
+
+        // 加载待审批列表（带分页）
+        function loadPendingList(page) {
+            $.ajax({
+                url: baseUrl + "/pending",
+                type: "GET",
+                dataType: "json",
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    const $tbody = $("#pendingTableBody");
+                    $tbody.empty();
+
+                    if (res.code === 200 && res.data && res.data.length > 0) {
+                        // 前端分页截取数据
+                        pendingTotal = res.data.length;
+                        const start = (page - 1) * pageSize;
+                        const end = start + pageSize;
+                        const pageData = res.data.slice(start, end);
+
+                        $.each(pageData, function(index, apply) {
+                            const startTime = formatDateTime(apply.startTime);
+                            const endTime = formatDateTime(apply.endTime);
+                            const approveBtn = `<button class="btn btn-sm btn-primary approve-btn" data-id="${apply.id}">审批</button>`;
+
+                            const $tr = $("<tr></tr>");
+                            $tr.append(`<td>${apply.id || '-'}</td>`);
+                            $tr.append(`<td>${apply.userId || '-'}</td>`);
+                            $tr.append(`<td>${apply.classroomId || '-'}</td>`);
+                            $tr.append(`<td>${startTime} 至 ${endTime}</td>`);
+                            $tr.append(`<td>${apply.reason || '无'}</td>`);
+                            $tr.append(`<td>${approveBtn}</td>`);
+                            $tbody.append($tr);
+                        });
+                        // 渲染分页控件
+                        renderPagination('pending', page, Math.ceil(pendingTotal / pageSize));
+                    } else {
+                        $tbody.append(`
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">暂无待审批申请</td>
+                            </tr>
+                        `);
+                        $("#pendingPagination").empty();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $tbody.empty().append(`
+                        <tr>
+                            <td colspan="6" class="text-center text-danger">加载失败：${error || '请检查接口地址'}</td>
+                        </tr>
+                    `);
+                    $("#pendingPagination").empty();
+                    console.error("待审批列表请求失败：", error);
+                }
+            });
+        }
+
+        // 通用分页渲染（Bootstrap3 原生样式）
+        function renderPagination(type, currentPage, totalPages) {
+            const $pagination = $(`#${type}Pagination .pagination`);
+            $pagination.empty();
+
+            if (totalPages <= 1) return;
+
+            // 上一页（Bootstrap3 disabled 样式）
+            const prevLi = $(`<li ${currentPage === 1 ? 'class="disabled"' : ''}><a href="javascript:;" data-page="${currentPage - 1}">« 上一页</a></li>`);
+            $pagination.append(prevLi);
+
+            // 页码（Bootstrap3 active 样式）
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            for (let i = startPage; i <= endPage; i++) {
+                const li = $(`<li ${i === currentPage ? 'class="active"' : ''}><a href="javascript:;" data-page="${i}">${i}</a></li>`);
+                $pagination.append(li);
+            }
+
+            // 下一页
+            const nextLi = $(`<li ${currentPage === totalPages ? 'class="disabled"' : ''}><a href="javascript:;" data-page="${currentPage + 1}">下一页 »</a></li>`);
+            $pagination.append(nextLi);
+
+            // 绑定分页点击
+            $pagination.find('a').click(function() {
+                const page = parseInt($(this).data('page'));
+                if (page < 1 || page > totalPages) return;
+                pendingPage = page;
+                loadPendingList(page);
+            });
+        }
+
+        // 审批逻辑
+        $(document).on("click", ".approve-btn", function() {
+            const id = $(this).data("id");
+            $("#applyId").val(id);
+            $("#approveModal").modal("show");
+        });
+
+        $("#submitApprove").click(function() {
+            const applyId = $("#applyId").val();
+            const status = parseInt($("#approveStatus").val());
+            const remark = $("#approveRemark").val().trim();
+
+            if (!applyId) {
+                alert("申请ID不能为空");
+                return;
+            }
+
+            $.ajax({
+                url: baseUrl + "/approve",
+                type: "POST",
+                contentType: "application/json;charset=utf-8",
+                data: JSON.stringify({
+                    id: applyId,
+                    status: status,
+                    approveRemark: remark
+                }),
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert(res.msg);
+                        $("#approveModal").modal("hide");
+                        // 审批后刷新当前页
+                        loadPendingList(pendingPage);
+                    } else {
+                        alert("审批失败：" + res.msg);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert("审批失败：" + (xhr.responseJSON?.msg || "网络异常"));
+                }
+            });
+        });
+
+        // 时间格式化
+        function formatDateTime(dateStr) {
+            if (!dateStr) return "-";
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // 初始化加载
+        loadPendingList(pendingPage);
+    });
+</script>
+</body>
+</html>

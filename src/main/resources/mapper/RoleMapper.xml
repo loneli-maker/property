@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.RoleMapper">
+    <select id="selectPermissionsByRoleId" parameterType="Long" resultType="com.edu.entity.Permission">
+        SELECT p.id, p.perm_code, p.perm_name, p.url, p.method
+        FROM sys_permission p
+                 JOIN sys_role_permission rp ON p.id = rp.perm_id
+        WHERE rp.role_id = #{roleId}
+    </select>
+
+    <select id="selectAll" resultType="com.edu.entity.Role">
+        SELECT id, role_code, role_name, role_desc
+        FROM sys_role
+    </select>
+</mapper>

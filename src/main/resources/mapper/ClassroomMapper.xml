@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.ClassroomMapper">
+
+    <!-- 查询所有教室（包含可用/禁用状态） -->
+    <select id="selectAllClassrooms" resultType="com.edu.entity.Classroom">
+        SELECT
+        id,
+        room_no AS roomNo,  <!-- 数据库字段映射到实体类属性 -->
+        building,
+        capacity,
+        equipment,
+        status
+        FROM classroom
+        ORDER BY building ASC, room_no ASC; <!-- 按楼栋+教室编号排序 -->
+    </select>
+
+    <select id="selectAvailable" resultType="com.edu.entity.Classroom">
+        SELECT id, room_no, building, capacity, equipment, status
+        FROM classroom
+        WHERE status = 1
+        ORDER BY building, room_no
+    </select>
+
+    <insert id="insert" parameterType="com.edu.entity.Classroom">
+        INSERT INTO classroom (room_no, building, capacity, equipment, status)
+        VALUES (#{roomNo}, #{building}, #{capacity}, #{equipment}, #{status})
+    </insert>
+
+    <update id="updateStatus" parameterType="com.edu.entity.Classroom">
+        UPDATE classroom
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+    <!-- 更新用户状态 -->
+<!--    <update id="updateStatus" parameterType="com.edu.entity.User">-->
+<!--        UPDATE sys_user-->
+<!--        SET status = #{status}-->
+<!--        WHERE id = #{id}-->
+<!--    </update>-->
+    <!-- 通过ID物理删除教室 -->
+    <delete id="deleteClassroomById">
+        DELETE FROM classroom WHERE id = #{id};
+    </delete>
+</mapper>

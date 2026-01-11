@@ -1,0 +1,71 @@
+
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="commonMainNavbar">
+    <header class="header" style="height: 50px !important; min-height: 50px !important; line-height: 50px !important;">
+        <nav class="navbar" style="height: 100% !important; display: flex !important; align-items: center !important; margin: 0 !important;">
+            <div class="container-fluid" style="height: 100% !important; padding: 0 10px !important;">
+                <div class="navbar-holder d-flex align-items-center justify-content-between" style="height: 100% !important;">
+                    <div class="navbar-header" style="height: 100% !important; display: flex !important; align-items: center !important;">
+                        <a th:href="@{/index}" class="navbar-brand d-none d-sm-inline-block" style="padding: 0 !important; height: 100% !important; display: flex !important; align-items: center !important; margin-left: 10px !important;"> <!-- 仅加这行：margin-left: 10px !important; 控制右移距离 -->
+                            <div class="brand-text d-none d-lg-inline-block" style="margin: 0 !important;"><span>高校教室</span><strong>借用系统</strong></div>
+                            <div class="brand-text d-none d-sm-inline-block d-lg-none" style="margin: 0 !important;"><strong>BD</strong></div>
+                        </a>
+                        <a id="toggle-btn" href="#" class="menu-btn active" style="height: 100% !important; display: flex !important; align-items: center !important;">
+                            <span></span><span></span><span></span>
+                        </a>
+                    </div>
+                    <!-- 新增：用户信息（放在时间li之前，显示在时间左侧） -->
+                    <div class="nav-item" style="height: 100% !important; display: flex !important;
+                    align-items: center !important; padding: 0 15px !important; color: #333 !important;">
+                        <div class="user-info" th:if="${session.user != null}" style="
+                             color: #ccc !important;
+                             font-size: 14px !important;
+                             line-height: 1.6 !important;
+                             text-align: left !important;
+                             margin-bottom: 0px !important;margin-left: -425px; ">
+
+                            <span>您好，</span>
+                            <span th:text="${session.user.roleNames}">学生</span>
+                            <span th:text="${session.user.realName}">李强</span>
+                        </div>
+                    </div>
+                    <ul class="nav-menu list-unstyled d-flex flex-md-row align-items-md-center" style="height: 100% !important; margin: 0 !important;">
+                        <!-- Messages -->
+                        <li class="nav-item dropdown" style="height: 100% !important; display: flex !important; align-items: center !important;">
+                            <a id="messages" rel="nofollow" data-target="#" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link" style="padding: 0 10px !important;">
+                                <span class="time"><em id="time"></em></span>
+                            </a>
+                        </li>
+                        <!-- Logout -->
+                        <li class="nav-item" style="height: 100% !important; display: flex !important; align-items: center !important;">
+                            <a th:href="@{/loginout}" onclick="return confirm('确认要安全退出吗？');" title="删除"  class="nav-link logout" style="padding: 0 10px !important;">
+                                <span class="d-none d-sm-inline">退出</span><i class="fa fa-sign-out"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <script th:src="@{/vendor/jquery/jquery.min.js}"></script>
+            <script>
+                function logout(){
+                    if (window.confirm('确认要安全退出吗？')){
+                        location.href='[[@{/loginout}]]';
+                    }
+                }
+                // 时间设置
+                function currentTime(){
+                    var d=new Date(),str='';
+                    str+=d.getFullYear()+'年';
+                    str+=d.getMonth() + 1+'月';
+                    str+=d.getDate()+'日';
+                    str+=d.getHours()+'时';
+                    str+=d.getMinutes()+'分';
+                    str+= d.getSeconds()+'秒';
+                    return str;
+                }
+                setInterval(function(){$('#time').html(currentTime)},1000);
+            </script>
+        </nav>
+    </header>
+</div>

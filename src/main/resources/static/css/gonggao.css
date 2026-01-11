@@ -1,0 +1,86 @@
+/* 基本样式 */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 标题样式 */
+h1, h2 {
+    color: #225b5b;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background-color: #ddd;
+    margin: 20px 0;
+}
+
+/* 列表样式 */
+.exam-list {
+    list-style-type: none;
+    padding: 0;
+}
+
+.exam-list li {
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.exam-list li a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.exam-list li span {
+    color: #666;
+}
+span {
+    font-weight: bold; /* 加粗 */
+    color: black; /* 字体颜色为黑色 */
+}
+.low-score {
+    color: red; /* 浅红色 */
+}
+.medium-score {
+    color: orange; /* 橙色 */
+}
+.high-score {
+    color: green; /* 绿色 */
+    font-weight: bold;
+}
+
+/* 定义 span 的样式 */
+.spanword {
+    display: inline-block; /* 让 span 表现得像按钮 */
+    padding: 10px 20px; /* 内边距，增加点击区域 */
+    background-color: #a8d8b9; /* 柔和的绿色背景 */
+    color: #fff; /* 文字颜色为白色 */
+    font-weight: bold; /* 加粗文字 */
+    text-align: center; /* 文字居中 */
+    text-decoration: none; /* 去掉下划线 */
+    border-radius: 5px; /* 圆角效果 */
+    border: 1px solid #87c38f; /* 添加边框 */
+    cursor: pointer; /* 鼠标悬停时显示手型 */
+    transition: background-color 0.3s ease; /* 平滑过渡效果 */
+}
+
+/* 鼠标悬停时的样式 */
+.spanword:hover {
+    background-color: #87c38f; /* 更深一点的绿色 */
+}
+
+/* 点击时的样式 */
+.spanword:active {
+    background-color: #6b9f7a; /* 点击时更深的绿色 */
+}

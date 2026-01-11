@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>教师首页 - 教室借用系统</title>
+    <link rel="stylesheet" href="/css/style.default.css">
+    <link rel="stylesheet" href="/css/style.violet.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="navbar-brand">教室借用系统</div>
+    <div class="navbar-menu">
+        <span id="username"></span>
+        <button id="logoutBtn">退出登录</button>
+    </div>
+</nav>
+
+<aside class="sidebar">
+    <ul class="menu">
+        <li><a href="/teacher/index" class="active">首页</a></li>
+        <li><a href="/teacher/applyBorrow">申请借用</a></li>
+        <li><a href="/teacher/myBorrows">我的借用记录</a></li>
+    </ul>
+</aside>
+
+<main class="content">
+    <h1>教师中心</h1>
+    <div class="operation-panel">
+        <button id="applyBtn" class="btn btn-primary">新增借用申请</button>
+    </div>
+    <div class="recent-activities">
+        <h3>最近借用记录</h3>
+        <div id="recordList"></div>
+    </div>
+</main>
+
+<footer class="main-footer">
+    <p>© 2023 高校教室借用系统 - 版权所有</p>
+</footer>
+
+<script src="/js/jquery.min.js"></script>
+<script>
+    $(function() {
+        // 获取当前用户信息
+        $.get("/api/user/current", function(res) {
+            if (res.code === 200) {
+                $("#username").text(res.data.username);
+            }
+        });
+
+        // 加载最近记录
+        loadRecentRecords();
+
+        $("#applyBtn").click(function() {
+            window.location.href = "/teacher/applyBorrow";
+        });
+
+        $("#logoutBtn").click(function() {
+            $.post("/logout", function() {
+                window.location.href = "/login.html";
+            });
+        });
+    });
+
+    function loadRecentRecords() {
+        $.get("/api/borrow/teacher/recent", function(res) {
+            if (res.code === 200) {
+                let html = "";
+                res.data.forEach(record => {
+                    html += `
+                            <div class="activity-item">
+                                <span class="date">${record.borrowDate}</span>
+                                <div class="content">
+                                    <p>教室: ${record.classroomName} - ${record.status}</p>
+                                </div>
+                            </div>
+                        `;
+                });
+                $("#recordList").html(html);
+            }
+        });
+    }
+</script>
+</body>
+</html>

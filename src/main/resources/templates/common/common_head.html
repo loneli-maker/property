@@ -1,0 +1,80 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head th:fragment="commonHeader">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>高校教室借用系统</title>
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="robots" content="all,follow">
+    <!-- Bootstrap CSS-->
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+    <!-- Font Awesome CSS-->
+<!--    <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/font-awesome.min.css}">-->
+    <link rel="stylesheet" th:href="@{/vendor/font-awesome/css/font-awesome.min.css}">
+    <!-- Fontastic Custom icon font-->
+    <link rel="stylesheet" th:href="@{/css/fontastic.css}">
+    <!-- Google fonts - Poppins -->
+    <link rel="stylesheet" th:href="@{/css/font-googleapis.css}">
+    <!-- theme stylesheet-->
+    <link rel="stylesheet" th:href="@{/css/style.default.css}" id="theme-stylesheet">
+<!--    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">-->
+    <!-- Custom stylesheet - for your changes-->
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+    <!-- 关键：在这里添加你的自定义样式（放在所有外部CSS之后） -->
+    <style>
+        section, summary {
+            padding: 0 !important; /* 强制覆盖其他样式 */
+            margin-top: -15px !important; /* 强制覆盖其他样式 */
+        }
+        header.page-header {
+            padding: 0;
+        }
+
+        /* 清除header.page-header的上下内边距、黄色背景，左侧15px无背景留白 */
+        header.page-header {
+            padding: 0 15px 0 0 !important; /* 仅保留右侧15px内边距，上下左内边距为0（左侧无内边距，避免背景延伸） */
+            margin: 0 0 0 15px !important; /* 左侧15px外边距（外边距无元素背景，实现左侧无背景留白） */
+            background: #F5F5F5 !important; /* 背景仅覆盖元素自身区域，不延伸到左侧margin */
+            border-bottom: none !important; /* 移除底部边框（可选） */
+        }
+        /*header.page-header {*/
+        /*    padding: 0 15px !important; !* 清除上下内边距（覆盖原有20px） *!*/
+        /*    margin: 0 !important; !* 清除上下外边距 *!*/
+        /*    background: #F5F5F5 !important; !* 移除黄色背景（可选，若要保留背景则不写） *!*/
+        /*    border-bottom: none !important; !* 移除底部边框（可选） *!*/
+        /*}*/
+        /* （可选）如果需要保留标题，只减小内边距 */
+        header.page-header .container-fluid {
+            padding: 5px 0 !important; /* 仅保留少量内边距，避免标题贴边 */
+        }
+        h2{
+            margin-top: 10px !important;
+            margin-left: 13px !important;
+            margin-bottom: 10px !important;
+        }
+
+        footer.main-footer {
+            position: fixed !important; /* 固定定位，贴底 */
+            bottom: 0 !important; /* 紧贴浏览器下边缘 */
+            left: 200px !important; /* 避开200px宽度的侧边栏 */
+            width: calc(100% - 200px) !important; /* 自适应剩余宽度 */
+            margin: 0 !important;
+            padding: 15px 20px !important; /* 增加上下内边距，拉长高度 */
+            background: #2f333e !important; /* 与侧边栏背景一致 */
+            color: #ccc !important;
+            font-size: 12px !important;
+            display: flex !important; /* 启用弹性布局 */
+            justify-content: space-between !important; /* 文字左右两端对齐 */
+            align-items: center !important; /* 文字垂直居中 */
+            border-top: 1px solid #444 !important;
+            height: 45px !important; /* 显式设置高度，确保拉长效果 */
+        }
+
+    </style>
+
+</head>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+<style>
+    section, summary {
+        /*display: block ;*/
+        padding: 0 !important; /* 强制覆盖其他样式 */
+        margin-top: -15px !important; /* 强制覆盖其他样式 */
+    }
+</style>
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+        <div class="content-inner">
+            <!-- 页面头部 -->
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">教室借用审批管理</h2>
+                </div>
+            </header>
+
+            <!-- 面包屑 -->
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">教室借用审批</li>
+                </ul>
+            </div>
+
+            <!-- 统计卡片 -->
+            <section class="stats">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h5>待审批申请</h5>
+                                        <p class="text-muted">等待处理的借用申请数量</p>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <span id="pendingCount" class="stats-value">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h5>今日审批数量</h5>
+                                        <p class="text-muted">今日已处理的申请数量</p>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <span id="todayApproved" class="stats-value">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 待审批列表 -->
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4>待审批申请</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>申请ID</th>
+                                                <th>申请人</th>
+                                                <th>借用教室</th>
+                                                <th>借用时间</th>
+                                                <th>借用原因</th>
+                                                <th>操作</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="pendingTableBody">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 所有借用记录 -->
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card" style="margin-top: 10px;">
+                                <div class="card-header">
+                                    <h4>所有借用记录</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>申请ID</th>
+                                                <th>申请人</th>
+                                                <th>借用教室</th>
+                                                <th>借用时间</th>
+                                                <th>借用原因</th>
+                                                <th>审批状态</th>
+                                                <th>审批人</th>
+                                                <th>审批备注</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="allRecordsTableBody">
+                                            <tr>
+                                                <td colspan="8" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 审批弹窗 -->
+            <div class="modal fade" id="approveModal" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <h4 class="modal-title">审批申请</h4>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="applyId">
+                            <div class="form-group">
+                                <label>审批结果</label>
+                                <select class="form-control" id="approveStatus" required>
+                                    <option value="1">通过</option>
+                                    <option value="2">驳回</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>审批备注</label>
+                                <textarea class="form-control" id="approveRemark" rows="3" placeholder="可选：填写审批备注"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-primary" id="submitApprove">提交审批</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 引入JS -->
+<div th:include="common/common_onload_js :: onLoadJs"></div>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+<script>
+    $(function() {
+        // 加载统计数据
+        function loadStats() {
+            $.ajax({
+                url: "/api/edu/stats",
+                type: "GET",
+                dataType: "json",
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    if (res.code === 200 && res.data) {
+                        $("#pendingCount").text(res.data.pendingCount || 0);
+                        $("#todayApproved").text(res.data.todayApproved || 0);
+                    }
+                },
+                error: function() {
+                    $("#pendingCount").text("加载失败");
+                    $("#todayApproved").text("加载失败");
+                }
+            });
+        }
+
+        // 加载待审批列表
+        function loadPendingList() {
+            $.ajax({
+                url: "/api/edu/pending",
+                type: "GET",
+                dataType: "json",
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    const $tbody = $("#pendingTableBody");
+                    $tbody.empty();
+
+                    if (res.code === 200 && res.data && res.data.length > 0) {
+                        $.each(res.data, function(index, apply) {
+                            // 格式化时间
+                            const startTime = formatDateTime(apply.startTime);
+                            const endTime = formatDateTime(apply.endTime);
+                            // 操作按钮
+                            const approveBtn = `<button class="btn btn-sm btn-primary approve-btn"
+                                                    data-id="${apply.id}">审批</button>`;
+
+                            const $tr = $("<tr></tr>");
+                            $tr.append(`<td>${apply.id || '-'}</td>`);
+                            $tr.append(`<td>${apply.username || '-'}</td>`);
+                            $tr.append(`<td>${apply.roomNo || '-'}</td>`);
+                            $tr.append(`<td>${startTime} 至 ${endTime}</td>`);
+                            $tr.append(`<td>${apply.reason || '无'}</td>`);
+                            $tr.append(`<td>${approveBtn}</td>`);
+                            $tbody.append($tr);
+                        });
+                    } else {
+                        $tbody.append(`
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">暂无待审批申请</td>
+                            </tr>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $("#pendingTableBody").empty().append(`
+                        <tr>
+                            <td colspan="6" class="text-center text-danger">加载失败：${error || '网络异常'}</td>
+                        </tr>
+                    `);
+                }
+            });
+        }
+
+        // 加载所有借用记录
+        function loadAllRecords() {
+            $.ajax({
+                url: "/api/edu/all-records",
+                type: "GET",
+                dataType: "json",
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    const $tbody = $("#allRecordsTableBody");
+                    $tbody.empty();
+
+                    if (res.code === 200 && res.data && res.data.length > 0) {
+                        $.each(res.data, function(index, apply) {
+                            // 格式化时间
+                            const startTime = formatDateTime(apply.startTime);
+                            const endTime = formatDateTime(apply.endTime);
+                            // 状态文本
+                            let statusText = '';
+                            if (apply.status === 0) statusText = '<span class="status-pending">待审批</span>';
+                            else if (apply.status === 1) statusText = '<span class="status-approved">已通过</span>';
+                            else if (apply.status === 2) statusText = '<span class="status-rejected">已驳回</span>';
+                            else statusText = '未知';
+
+                            const $tr = $("<tr></tr>");
+                            $tr.append(`<td>${apply.id || '-'}</td>`);
+                            $tr.append(`<td>${apply.username || '-'}</td>`);
+                            $tr.append(`<td>${apply.roomNo || '-'}</td>`);
+                            $tr.append(`<td>${startTime} 至 ${endTime}</td>`);
+                            $tr.append(`<td>${apply.reason || '无'}</td>`);
+                            $tr.append(`<td>${statusText}</td>`);
+                            $tr.append(`<td>${apply.approverName || '-'}</td>`);
+                            $tr.append(`<td>${apply.approveRemark || '无'}</td>`);
+                            $tbody.append($tr);
+                        });
+                    } else {
+                        $tbody.append(`
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">暂无借用记录</td>
+                            </tr>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $("#allRecordsTableBody").empty().append(`
+                        <tr>
+                            <td colspan="8" class="text-center text-danger">加载失败：${error || '网络异常'}</td>
+                        </tr>
+                    `);
+                }
+            });
+        }
+
+        // 打开审批弹窗
+        $(document).on("click", ".approve-btn", function() {
+            const id = $(this).data("id");
+            $("#applyId").val(id);
+            $("#approveRemark").val("");
+            $("#approveModal").modal("show");
+        });
+
+        // 提交审批
+        $("#submitApprove").click(function() {
+            const applyId = $("#applyId").val();
+            const status = parseInt($("#approveStatus").val());
+            const remark = $("#approveRemark").val().trim();
+
+            if (!applyId) {
+                alert("申请ID不能为空");
+                return;
+            }
+
+            const applyData = {
+                id: applyId,
+                status: status,
+                approveRemark: remark
+                // approverId 由后端自动获取，前端无需传递
+            };
+
+            $.ajax({
+                url: "/api/edu/approve",
+                type: "POST",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(applyData),
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert(res.msg);
+                        $("#approveModal").modal("hide");
+                        // 刷新数据
+                        loadPendingList();
+                        loadAllRecords();
+                        loadStats();
+                    } else {
+                        alert("审批失败：" + res.msg);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert("审批失败：" + (xhr.responseJSON?.msg || "网络异常"));
+                }
+            });
+        });
+
+        // 时间格式化工具函数
+        function formatDateTime(dateStr) {
+            if (!dateStr) return "-";
+            // 处理ISO格式时间（2025-12-16T15:00）
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // 初始化加载
+        loadStats();
+        loadPendingList();
+        loadAllRecords();
+    });
+</script>
+</body>
+</html>

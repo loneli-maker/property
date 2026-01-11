@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+<style>
+    section, summary {
+        /*display: block ;*/
+        padding: 0 !important; /* 强制覆盖其他样式 */
+        margin-top: -15px !important; /* 强制覆盖其他样式 */
+    }
+</style>
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+        <div class="content-inner">
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">待审批申请</h2>
+                </div>
+            </header>
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">待审批申请</li>
+                </ul>
+            </div>
+
+            <!-- 待审批列表 -->
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">待处理申请</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>申请ID</th>
+                                                <th>申请人</th>
+                                                <th>教室</th>
+                                                <th>借用时间</th>
+                                                <th>原因</th>
+                                                <th>操作</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="approvalTable">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 审批弹窗 -->
+<div class="modal fade" id="approveModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">审批申请</h4>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="applyId">
+                <div class="form-group">
+                    <label>审批结果</label>
+                    <select class="form-control" id="approveStatus" required>
+                        <option value="1">通过</option>
+                        <option value="2">驳回</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>审批备注</label>
+                    <textarea class="form-control" id="approveRemark" rows="3" placeholder="填写审批备注（选填）"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="submitApprove">提交审批</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+<script>
+    $(function() {
+        // 加载待审批申请
+        loadApprovalList();
+
+        // 审批提交
+        $("#submitApprove").click(function() {
+            const applyId = $("#applyId").val();
+            const status = parseInt($("#approveStatus").val());
+            const remark = $("#approveRemark").val().trim();
+
+            if (!applyId) {
+                alert("申请ID不能为空");
+                return;
+            }
+
+            $.ajax({
+                url: "/api/teacher/apply/approve",
+                type: "POST",
+                contentType: "application/json;charset=utf-8",
+                data: JSON.stringify({
+                    applyId: applyId,
+                    status: status,
+                    approveRemark: remark
+                }),
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert(res.msg);
+                        $("#approveModal").modal("hide");
+                        loadApprovalList(); // 刷新列表
+                    } else {
+                        alert(res.msg);
+                    }
+                },
+                error: function() {
+                    alert("网络异常，审批失败");
+                }
+            });
+        });
+
+        function loadApprovalList() {
+            $.ajax({
+                url: "/api/teacher/apply/approval",
+                type: "GET",
+                xhrFields: { withCredentials: true },
+                success: function(res) {
+                    const $tbody = $("#approvalTable");
+                    $tbody.empty();
+
+                    if (res.code === 200 && res.data && res.data.length > 0) {
+                        $.each(res.data, function(index, apply) {
+                            // 格式化时间
+                            const startTime = formatDateTime(apply.startTime);
+                            const endTime = formatDateTime(apply.endTime);
+                            // 教室名称
+                            const classroomName = {
+                                1: "101教室",
+                                2: "102教室",
+                                3: "201教室"
+                            }[apply.classroomId] || "未知教室";
+                            // 申请人（示例：实际需关联用户表）
+                            const userName = "用户" + apply.userId;
+
+                            const $tr = $("<tr></tr>");
+                            $tr.append(`<td>${apply.id}</td>`);
+                            $tr.append(`<td>${userName}</td>`);
+                            $tr.append(`<td>${classroomName}</td>`);
+                            $tr.append(`<td>${startTime} 至 ${endTime}</td>`);
+                            $tr.append(`<td>${apply.reason || "无"}</td>`);
+                            $tr.append(`<td><button class="btn btn-sm btn-primary approve-btn" data-id="${apply.id}">审批</button></td>`);
+                            $tbody.append($tr);
+                        });
+
+                        // 绑定审批按钮
+                        $(".approve-btn").click(function() {
+                            const id = $(this).data("id");
+                            $("#applyId").val(id);
+                            $("#approveRemark").val("");
+                            $("#approveModal").modal("show");
+                        });
+                    } else {
+                        $tbody.append(`
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">暂无待审批申请</td>
+                            </tr>
+                        `);
+                    }
+                },
+                error: function() {
+                    $("#approvalTable").empty().append(`
+                        <tr>
+                            <td colspan="6" class="text-center text-danger">加载失败，请刷新重试</td>
+                        </tr>
+                    `);
+                }
+            });
+        }
+
+        // 时间格式化
+        function formatDateTime(dateStr) {
+            if (!dateStr) return "-";
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+    });
+</script>
+</body>
+</html>

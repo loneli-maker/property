@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+<style>
+    section, summary {
+        /*display: block ;*/
+        padding: 0 !important; /* 强制覆盖其他样式 */
+        margin-top: -15px !important; /* 强制覆盖其他样式 */
+    }
+</style>
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+        <div class="content-inner">
+            <!-- 页面头部 -->
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">我的借用申请记录</h2>
+                </div>
+            </header>
+            <!-- 面包屑 -->
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">我的申请记录</li>
+                </ul>
+            </div>
+            <!-- 申请记录表格 -->
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>申请ID</th>
+                                                <th>教室编号</th>
+                                                <th>借用开始时间</th>
+                                                <th>借用结束时间</th>
+                                                <th>借用用途</th>
+                                                <th>申请状态</th>
+                                                <th>审批时间</th>
+                                                <th>审批备注</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="recordTableBody">
+                                            <tr>
+                                                <td colspan="8" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 引入JS -->
+<div th:include="common/common_onload_js :: onLoadJs"></div>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+<script>
+    // 页面加载后查询我的申请记录
+    $(function() {
+        $.ajax({
+            url: "/api/student/borrow/my-records",
+            type: "GET",
+            dataType: "json",
+            xhrFields: {
+                withCredentials: true // 携带登录态
+            },
+            crossDomain: true,
+            success: function(res) {
+                const $tableBody = $("#recordTableBody");
+                $tableBody.empty();
+
+                if (res.code === 200 && res.data && res.data.length > 0) {
+                    // 渲染申请记录
+                    $.each(res.data, function(index, record) {
+                        // 状态文本转换
+                        let statusText = "";
+                        switch (record.status) {
+                            case 0: statusText = '<span class="text-warning">待审批</span>'; break;
+                            case 1: statusText = '<span class="text-success">已通过</span>'; break;
+                            case 2: statusText = '<span class="text-danger">已驳回</span>'; break;
+                            default: statusText = '<span class="text-muted">未知</span>';
+                        }
+
+                        // 格式化时间（兼容LocalDateTime/Date）
+                        const formatTime = (time) => {
+                            if (!time) return "-";
+                            // 处理前端接收的时间字符串，格式化为YYYY-MM-DD HH:mm
+                            return new Date(time).toLocaleString('zh-CN', {
+                                year: 'numeric',
+                                month: '2-digit',
+                                day: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            }).replace(/\//g, '-');
+                        };
+
+                        const $tr = $("<tr></tr>");
+                        $tr.append(`<td>${record.id || '-'}</td>`);
+                        $tr.append(`<td>${record.roomNo || '-'}</td>`);
+                        $tr.append(`<td>${formatTime(record.startTime)}</td>`);
+                        $tr.append(`<td>${formatTime(record.endTime)}</td>`);
+                        $tr.append(`<td>${record.reason || '-'}</td>`);
+                        $tr.append(`<td>${statusText}</td>`);
+                        $tr.append(`<td>${formatTime(record.approveTime)}</td>`);
+                        $tr.append(`<td>${record.approveRemark || '-'}</td>`);
+                        $tableBody.append($tr);
+                    });
+                } else if (res.code === 401) {
+                    // 未登录跳转
+                    alert(res.msg);
+                    window.location.href = "/login";
+                } else {
+                    $tableBody.append(`
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">${res.msg || '暂无申请记录'}</td>
+                        </tr>
+                    `);
+                }
+            },
+            error: function(xhr, status, error) {
+                const $tableBody = $("#recordTableBody");
+                $tableBody.empty().append(`
+                    <tr>
+                        <td colspan="8" class="text-center text-danger">查询失败：${error || '网络异常'}</td>
+                    </tr>
+                `);
+                console.error("查询申请记录失败：", xhr, status, error);
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员首页 - 教室借用系统</title>
+    <link rel="stylesheet" href="/css/style.default.css">
+    <link rel="stylesheet" href="/css/style.violet.css">
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="navbar">
+    <div class="navbar-brand">教室借用系统</div>
+    <div class="navbar-menu">
+        <span id="username"></span>
+        <button id="logoutBtn">退出登录</button>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+<aside class="sidebar">
+    <ul class="menu">
+        <li><a href="/admin/index" class="active">首页</a></li>
+        <li><a href="/admin/userManage">用户管理</a></li>
+        <li><a href="/admin/classroomManage">教室管理</a></li>
+        <li><a href="/admin/borrowRecord">借用记录</a></li>
+    </ul>
+</aside>
+
+<!-- 主内容区 -->
+<main class="content">
+    <h1>管理员控制台</h1>
+    <div class="stats">
+        <div class="stat-item">
+            <h3>总用户数</h3>
+            <p id="totalUsers">0</p>
+        </div>
+        <div class="stat-item">
+            <h3>教室总数</h3>
+            <p id="totalClassrooms">0</p>
+        </div>
+        <div class="stat-item">
+            <h3>今日借用</h3>
+            <p id="todayBorrows">0</p>
+        </div>
+    </div>
+</main>
+
+<!-- 页脚 -->
+<footer class="main-footer">
+    <p>© 2023 高校教室借用系统 - 版权所有</p>
+</footer>
+
+<script src="/js/jquery.min.js"></script>
+<script>
+    // 页面加载时获取用户信息
+    $(function() {
+        $.get("/api/user/current", function(res) {
+            if (res.code === 200) {
+                $("#username").text(res.data.username + " (" + res.data.role + ")");
+            }
+        });
+
+        // 退出登录
+        $("#logoutBtn").click(function() {
+            $.post("/logout", function() {
+                window.location.href = "/login.html";
+            });
+        });
+    });
+</script>
+</body>
+</html>

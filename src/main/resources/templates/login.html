@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader">
+</head>
+
+<body>
+<div class="page login-page">
+  <div class="container d-flex align-items-center">
+    <div class="form-holder has-shadow">
+      <div class="row">
+        <!-- Logo & Information Panel-->
+        <div class="col-lg-6">
+          <div class="info d-flex align-items-center">
+            <div class="content">
+              <div class="logo">
+                <h1>高校教室借用系统</h1>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Panel    -->
+        <div class="col-lg-6 bg-white">
+          <div class="form d-flex align-items-center">
+            <div class="content">
+              <form method="post" class="form-validate">
+                <!--判断  th:action="@{/loginServelt}"-->
+                <p style="color: red" th:text="${msg}" th:if="${not #strings.isEmpty(msg)}"></p>
+
+                <div class="form-group">
+                  <input id="login-username" type="text" name="username" required data-msg="Please enter your username"
+                         class="input-material"
+                         style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ced4da; border-radius: 8px; outline: none; transition: border-color 0.3s ease;">
+                  <label for="login-username" class="label-material"
+                         style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); font-size: 16px; color: #aaa; pointer-events: none; transition: all 0.3s ease;">
+                    用户名
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <input id="login-password" type="password" name="password" required data-msg="Please enter your password"
+                         class="input-material"
+                         style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ced4da; border-radius: 8px; outline: none; transition: border-color 0.3s ease;">
+                  <label for="login-password" class="label-material"
+                         style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); font-size: 16px; color: #aaa; pointer-events: none; transition: all 0.3s ease;">
+                    密码
+                  </label>
+                </div>
+
+                <!-- 移除role相关的下拉框 -->
+<!--                <button type="button" id="loginBtn"-->
+<!--                        style="flex: 1; padding: 12px 0; font-size: 16px; border-radius: 8px; border: none; cursor: pointer; background-color: #409eff; color: #fff; transition: background-color 0.3s ease;">-->
+<!--                  登录-->
+<!--                </button>-->
+<!--                &lt;!&ndash; 注册按钮：统一样式 + 绿色区分（移除原有混乱样式，与登录按钮保持一致） &ndash;&gt;-->
+<!--                <button type="button" class="btn" id="addBtn"-->
+<!--                        style="flex: 1; padding: 12px 0; font-size: 16px; border-radius: 8px; border: none; cursor: pointer; background-color: #67c23a; color: #fff; transition: background-color 0.3s ease;">-->
+<!--                  <span class="fa fa-user-plus"></span> 注册-->
+<!--                </button>-->
+<!--                <button type="button" id="loginBtn">登录</button>-->
+                <button type="button"  class="btn btn-info" id="loginBtn"></span> 登录</button>
+                <button type="button" style="float: right;" class="btn btn-warning" id="addBtn">注册</button>
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="copyrights text-center">
+    <p>XXX传媒有限公司提供技术支持 </p>
+  </div>
+</div>
+
+<!-- 管理员注册认证-->
+<div class="modal fade" id="createActivityModal2" role="dialog">
+  <div class="modal-dialog" role="document" style="width: 85%;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">
+          <span aria-hidden="true">×</span>
+        </button>
+        <h4 class="modal-title" id="myModalLabel12">超级用户口令认证</h4>
+      </div>
+      <div class="modal-body">
+        <!--表单开始  th:action="@{/reg}"-->
+        <form id="form-reg2" class="form-horizontal">
+          <!--用户名-->
+          <div class="form-group">
+            <label class="col-md-3 control-label">统一口令：</label>
+            <div class="col-md-8">
+              <input name="studentName" type="text" id="sname2" class="form-control" placeholder="请输入注册口令，默认为123456">
+            </div>
+          </div>
+          <!--提交按钮-->
+          <div class="form-group">
+            <label class="col-md-3 control-label"></label>
+            <div class="col-md-8">
+              <span class="pull-right"><small>已经有账号？</small><a th:href="@{/login}">登录</a></span>
+            </div>
+          </div>
+        </form>
+        <button id="btn-reg2" class="btn btn-primary" type="button" value="立即认证" />立即认证
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 注册内容-->
+<div class="modal fade" id="createActivityModal" role="dialog">
+  <div class="modal-dialog" role="document" style="width: 85%;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">
+          <span aria-hidden="true">×</span>
+        </button>
+        <h4 class="modal-title" id="myModalLabel1">学生用户注册</h4>
+      </div>
+      <div class="modal-body">
+        <!--表单开始  th:action="@{/reg}"-->
+        <form id="form-reg" class="form-horizontal">
+          <!--用户名-->
+          <div class="form-group">
+            <label class="col-md-3 control-label">名字：</label>
+            <div class="col-md-8">
+              <input name="studentName" type="text" id="sname" class="form-control" placeholder="请输入用户名">
+            </div>
+          </div>
+          <!--密码-->
+          <div class="form-group">
+            <label class="col-md-3 control-label"> 密码：</label>
+            <div class="col-md-8">
+              <input name="studentPassword" type="text" class="form-control" placeholder="请输入密码">
+            </div>
+          </div>
+          <!--确认密码-->
+          <div class="form-group">
+            <label class="col-md-3 control-label"> 确认密码：</label>
+            <div class="col-md-8">
+              <input type="text" class="form-control" placeholder="请再次输入密码">
+            </div>
+          </div>
+          <!--提交按钮-->
+          <div class="form-group">
+            <label class="col-md-3 control-label"></label>
+            <div class="col-md-8">
+              <span class="pull-right"><small>已经有账号？</small><a th:href="@{/login}">登录</a></span>
+            </div>
+          </div>
+        </form>
+        <button id="btn-reg" class="btn btn-primary" type="button" value="立即注册" />立即注册
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理员注册内容-->
+<div class="modal fade" id="createActivityModal3" role="dialog">
+  <div class="modal-dialog" role="document" style="width: 85%;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">
+          <span aria-hidden="true">×</span>
+        </button>
+        <h4 class="modal-title" id="myModalLabel3">管理员用户注册</h4>
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal" id="form-reg3">
+          <div class="form-group">
+            <label for="create-startTime" class="col-sm-4 control-label">姓名</label>
+            <div class="col-sm-10" style="width: 300px;">
+              <input type="text" name="adminName" id="sname3" class="form-control time">
+            </div>
+            <label for="create-endTime" class="col-sm-4 control-label">密码</label>
+            <div class="col-sm-10" style="width: 300px;">
+              <input type="text" name="adminPassword" class="form-control time" id="create-endDate">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-reg3">提交</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增评审员模态窗口 -->
+<div class="modal fade" id="createActivityModaladmin22" role="dialog">
+  <div class="modal-dialog" role="document" style="width: 85%;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">
+          <span aria-hidden="true">×</span>
+        </button>
+        <h4 class="modal-title" id="myModalLabel11">新增评审员</h4>
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal" th:action="@{/saveAdmin11}">
+          <div class="form-group">
+            <label for="create-startTime" class="col-sm-4 control-label">评审员姓名</label>
+            <div class="col-sm-10" style="width: 300px;">
+              <input type="text" name="adminName" class="form-control time" id="create-startDate1">
+            </div>
+            <label for="create-endTime" class="col-sm-4 control-label">评审员密码</label>
+            <div class="col-sm-10" style="width: 300px;">
+              <input type="text" name="adminPassword" class="form-control time" id="create-endDate1">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="saveBtn1">保存</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 引入的JS想要生效必须先去SecurityConfig配置文件中放行静态资源 -->
+<div th:include="common/common_onload_js :: onLoadJs"></div>
+<!-- 新增：优先引入jQuery+Bootstrap CDN（解决$未定义） -->
+<!--<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>-->
+<!--<link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet">-->
+<!--<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js"></script>-->
+<!--<script src="/js/front.js"></script>-->
+<script>
+  // 登录按钮点击事件（移除role相关逻辑）
+  $(document).on("click", "#loginBtn", function() {
+    const $btn = $(this);
+    // 1. 获取并校验账号密码（仅保留用户名+密码）
+    const username = $("input[name='username']").val().trim();
+    const password = $("input[name='password']").val().trim();
+
+    if (!username) {
+      alert("请输入用户名！");
+      return;
+    }
+    if (!password) {
+      alert("请输入密码！");
+      return;
+    }
+
+    // 2. 禁用按钮防止重复点击
+    $btn.prop("disabled", true).text("登录中...");
+
+    // 3. 发送AJAX请求（仅传用户名+密码，适配后端）
+    $.ajax({
+      url: "/loginServlet",
+      type: "POST",
+      contentType: "application/json;charset=utf-8",
+      // 仅传递username和password，移除role参数
+      data: JSON.stringify({
+        username: username,
+        password: password
+      }),
+      dataType: "json",
+      timeout: 10000,
+      success: function (res) {
+        // 按后端返回的code判断结果
+        if (res && res.code === 200) {
+          alert(res.msg || "登录成功！");
+          // 跳转到后端指定的首页路径
+          window.location.href = res.redirectUrl || "/index";
+        } else {
+          alert(res?.msg || "登录失败，请检查账号密码！");
+        }
+      },
+      error: function (xhr, status, error) {
+        let errMsg = "请求异常：";
+        if (status === "timeout") {
+          errMsg += "请求超时，请检查网络！";
+        } else if (xhr.status === 404) {
+          errMsg += "接口不存在（/loginServlet）！";
+        } else if (xhr.status === 403) {
+          errMsg += "请求被Security拦截！";
+        } else {
+          errMsg += error || "未知错误";
+        }
+        alert(errMsg);
+        console.error("登录请求失败：", xhr, status, error);
+      },
+      complete: function () {
+        // 恢复按钮状态
+        $btn.prop("disabled", false).text("登录");
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="common/common_head::commonHeader"></head>
+
+<body>
+<div class="page">
+    <div th:include="common/common_mainnavbar :: commonMainNavbar"></div>
+
+    <div class="page-content d-flex align-items-stretch">
+        <div th:include="common/common_navigation :: commonNavigation"></div>
+
+        <div class="content-inner">
+            <!-- Page Header-->
+            <header class="page-header">
+                <div class="container-fluid">
+                    <h2 class="no-margin-bottom">教师列表页</h2>
+                </div>
+            </header>
+            <!-- Breadcrumb-->
+            <div class="breadcrumb-holder container-fluid">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/index}">首页</a></li>
+                    <li class="breadcrumb-item active">我的项目列表页</li>
+                </ul>
+            </div>
+            <section class="tables">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-header d-flex align-items-center">
+                                    <div class="card-body">
+                                        <form class="form-inline">
+                                            <div class="form-group">
+                                                room_no：
+                                                <input id="articleName" name="project_name" type="text" placeholder="project_name" class="mr-3 form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                building：
+                                                <input id="articleAuthor" name="teacher_name" type="text" placeholder="teacher_name" class="mr-3 form-control">
+                                            </div>
+                                            <div class="form-group">
+                                                <button type="submit" class="btn btn-primary">查询</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="alert alert-success" th:if="${not #strings.isEmpty(message)}">
+                                    <strong th:text="${message}" >成功!</strong>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                            <tr>
+                                                <th>教室编号</th>
+                                                <th>所属楼栋</th>
+                                                <th>容纳人数</th>
+                                                <th>配备设备</th>
+                                                <th>教室状态</th>
+                                                <th>操作</th>
+                                            </tr>
+                                            </thead>
+                                            <!-- 修复后：给tbody加id，且tr标签闭合正确 -->
+                                            <tbody id="classroomTableBody"> <!-- 关键：添加id="classroomTableBody" -->
+                                            <tr> <!-- 补充tr标签，td必须放在tr内 -->
+                                                <td colspan="6" class="text-center text-muted">加载中...</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+            <div th:include="common/common_footer :: commonFooter"></div>
+
+        </div>
+    </div>
+</div>
+<div th:include="common/common_onload_js :: onLoadJs"></div>
+
+<script>
+    // 页面加载完成后请求教室列表
+    $(function() {
+        // 1. 发送AJAX请求获取可用教室列表
+        $.ajax({
+            url: "/api/student/borrow/classrooms", // 后端接口路径
+            type: "GET",
+            dataType: "json",
+            xhrFields: {
+                withCredentials: true  // 关键：允许携带Cookie
+            },
+            crossDomain: true,
+            success: function(res) {
+                // 清空表格初始内容
+                const $tableBody = $("#classroomTableBody");
+                $tableBody.empty();
+
+                // 2. 校验返回结果
+                if (res.code === 200 && res.data && res.data.length > 0) {
+                    // 3. 遍历数据渲染表格行
+                    $.each(res.data, function(index, classroom) {
+                        const $tr = $("<tr></tr>");
+                        // 渲染各列数据（匹配后端Classroom实体字段）
+                        $tr.append(`<td>${classroom.roomNo || '-'}</td>`); // 教室编号
+                        $tr.append(`<td>${classroom.building || '-'}</td>`); // 所属楼栋
+                        $tr.append(`<td>${classroom.capacity || 0}</td>`); // 容纳人数
+                        $tr.append(`<td>${classroom.equipment || '无'}</td>`); // 配备设备
+                        // 状态格式化（假设status=1为可用，0为不可用）
+                        const statusText = classroom.status === 1 ?
+                            '<span class="text-success">可用</span>' :
+                            '<span class="text-danger">不可用</span>';
+                        $tr.append(`<td>${statusText}</td>`);
+                        // 操作列（示例：预约按钮）
+                        $tr.append(`
+                                <td>
+                                    <button class="btn btn-sm btn-primary reserve-btn"
+                                            data-room-no="${classroom.roomNo}">
+                                        预约
+                                    </button>
+                                </td>
+                            `);
+                        // 添加到表格
+                        $tableBody.append($tr);
+                    });
+                } else {
+                    // 无数据时显示提示
+                    $tableBody.append(`
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">暂无可用教室</td>
+                            </tr>
+                        `);
+                }
+            },
+            error: function(xhr, status, error) {
+                const $tableBody = $("#classroomTableBody");
+                $tableBody.empty().append(`
+                        <tr>
+                            <td colspan="6" class="text-center text-danger">加载失败：${error || '网络异常'}</td>
+                        </tr>
+                    `);
+                console.error("获取教室列表失败：", xhr, status, error);
+            }
+        });
+
+        // 可选：预约按钮点击事件（示例）
+        $(document).on("click", ".reserve-btn", function() {
+            const roomNo = $(this).data("room-no");
+            alert(`预约教室：${roomNo}（可在此处扩展预约逻辑）`);
+            // 可补充AJAX预约请求逻辑
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,460 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="commonNavigation">
+    <style>
+        /* 左侧菜单整体美化样式（整合所有需求，消除样式冲突） */
+        .side-navbar {
+            background-color: #2f333e !important; /* 深色背景 */
+            color: #fff !important;
+            min-width: 200px !important; /* 收窄菜单：最小宽度200px */
+            max-width: 200px !important; /* 收窄菜单：最大宽度200px（固定宽度） */
+            height: 100vh !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            padding-top: 20px !important;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1) !important;
+            overflow-y: auto !important;
+            border-right: 1px solid #444 !important;
+        }
+
+        /* 侧边栏头部（用户信息）样式 */
+        .sidebar-header {
+            padding: 0 20px 20px !important;
+            border-bottom: 1px solid #444 !important;
+            margin-bottom: 20px !important;
+            display: flex !important;
+            align-items: center !important;
+            flex-direction: column !important;
+        }
+
+        /* 用户信息样式 */
+        .user-info {
+            color: #ccc !important;
+            font-size: 14px !important;
+            line-height: 1.6 !important;
+            text-align: center !important;
+            margin-bottom: 10px !important;
+        }
+
+        .user-info span {
+            color: #f8f9fa !important;
+            font-weight: 500 !important;
+        }
+
+        /* 头像样式（优化圆形头像，适配200px宽度） */
+        .avatar img {
+            border-radius: 50% !important; /* 完美圆形 */
+            width: 70px !important; /* 适配窄宽度，轻微缩小 */
+            height: 70px !important; /* 宽高一致，避免变形 */
+            display: block !important;
+            margin: 0 auto 10px !important;
+            border: 2px solid #555 !important;
+        }
+
+        /* 菜单标题样式（Main） */
+        .heading {
+            display: block !important;
+            padding: 0 20px !important;
+            font-size: 12px !important;
+            text-transform: uppercase !important;
+            color: #999 !important;
+            margin-bottom: 15px !important;
+            letter-spacing: 1px !important;
+        }
+
+        /* 菜单列表样式 */
+        .side-navbar .list-unstyled {
+            padding-left: 0 !important;
+            margin: 0 !important;
+        }
+
+        /* 单个菜单项样式 */
+        .side-navbar li {
+            list-style: none !important;
+            margin: 5px 0 !important;
+        }
+
+        /* 菜单链接样式（适配200px宽度） */
+        .side-navbar li a {
+            color: #ccc !important;
+            text-decoration: none !important;
+            display: block !important;
+            padding: 12px 20px !important;
+            border-left: 3px solid transparent !important;
+            transition: all 0.3s ease !important;
+            font-size: 14px !important;
+        }
+
+        /* 菜单hover效果 */
+        .side-navbar li a:hover {
+            background-color: #444 !important;
+            color: #fff !important;
+            border-left-color: #007bff !important; /* 左侧蓝色高亮条 */
+        }
+
+        /* 菜单active高亮样式（显眼区分当前页面，适配深色背景） */
+        .side-navbar li a.active {
+            background-color: #0056b3 !important; /* 深蓝背景，适配深色侧边栏，醒目不突兀 */
+            color: #fff !important; /* 白色文字，对比强烈 */
+            border-left-color: #007bff !important; /* 左侧蓝色高亮条，强化标识 */
+            font-weight: 600 !important; /* 加粗突出，更易识别 */
+        }
+
+        /* 移除多余div包裹，避免样式错乱 */
+        .side-navbar .list-unstyled > div {
+            display: contents !important;
+        }
+
+        /* 调整主内容区域的左内边距，避开200px侧边栏，解决遮挡 */
+        .page-content .content-inner {
+            padding-left: 210px !important; /* 侧边栏200px + 10px间距，完美避开 */
+            padding-top: 10px !important; /* 轻微增加顶部间距，更美观 */
+            box-sizing: border-box !important;
+            min-height: 100vh !important; /* 避免页脚遮挡内容（预留空间） */
+            padding-bottom: 60px !important; /* 给页脚预留空间 */
+        }
+
+        /* 优化表格容器的宽度，避免内容挤压 */
+        .table-responsive {
+            max-width: 100% !important;
+            overflow-x: auto !important; /* 表格内容过长时自动横向滚动 */
+        }
+
+    </style>
+
+    <!-- Side Navbar -->
+    <nav class="side-navbar">
+        <!-- Sidebar Header-->
+        <div class="sidebar-header d-flex align-items-center flex-column">
+        </div>
+
+        <span class="heading">核心功能</span>
+        <ul class="list-unstyled">
+            <!-- 所有角色都可见：首页（带active高亮判断） -->
+            <li>
+                <a th:href="@{/index}"
+                   th:classappend="${#request.getRequestURI() == '/index' ? 'active' : ''}">
+                    <i class="fa fa-home"></i> 首页
+                </a>
+            </li>
+
+            <!-- 管理员可见：所有菜单（带active高亮判断） -->
+            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_ADMIN') or #strings.contains(session.user.roleNames, '管理员'))}">
+                <li>
+                    <a th:href="@{/student/classrooms}"
+                       th:classappend="${#request.getRequestURI().contains('/student/classrooms') ? 'active' : ''}">
+                        <i class="fa fa-search"></i> 可用教室查询
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/student/my-records}"
+                       th:classappend="${#request.getRequestURI().contains('/student/my-records') ? 'active' : ''}">
+                        <i class="fa fa-file-text-o"></i> 我的申请记录
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/teacher/apply-submit}"
+                       th:classappend="${#request.getRequestURI().contains('/teacher/apply-submit') ? 'active' : ''}">
+                        <i class="fa fa-pencil"></i> 教室借用申请
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/teacher/apply-my}"
+                       th:classappend="${#request.getRequestURI().contains('/teacher/apply-my') ? 'active' : ''}">
+                        <i class="fa fa-list"></i> 我的借用记录
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/teacher/apply-approval}"
+                       th:classappend="${#request.getRequestURI().contains('/teacher/apply-approval') ? 'active' : ''}">
+                        <i class="fa fa-gavel"></i> 学生申请审批
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/classroom-approve}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/classroom-approve') ? 'active' : ''}">
+                        <i class="fa fa-check-square-o"></i> 教室借用审批管理
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/edu-stats}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/edu-stats') ? 'active' : ''}">
+                        <i class="fa fa-bar-chart"></i> 借用数据统计
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/edu-pending}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/edu-pending') ? 'active' : ''}">
+                        <i class="fa fa-clock-o"></i> 待审批申请
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/edu-all-records}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/edu-all-records') ? 'active' : ''}">
+                        <i class="fa fa-history"></i> 所有借用记录
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/userManager}"
+                       th:classappend="${#request.getRequestURI().contains('/admin/userManager') ? 'active' : ''}">
+                        <i class="fa fa-users"></i> 用户管理
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/classroomManager}"
+                       th:classappend="${#request.getRequestURI().contains('/admin/classroomManager') ? 'active' : ''}">
+                        <i class="fa fa-building"></i> 教室管理
+                    </a>
+                </li>
+            </th:block>
+
+            <!-- 教务员可见：仅edu前缀专属菜单（带active高亮判断） -->
+            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_EDUCATIONAL_STAFF') or #strings.contains(session.user.roleNames , '教务员'))}">
+                <li>
+                    <a th:href="@{/edu/classroom-approve}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/classroom-approve') ? 'active' : ''}">
+                        <i class="fa fa-check-square-o"></i> 教室借用审批管理
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/edu-stats}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/edu-stats') ? 'active' : ''}">
+                        <i class="fa fa-bar-chart"></i> 借用数据统计
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/edu-pending}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/edu-pending') ? 'active' : ''}">
+                        <i class="fa fa-clock-o"></i> 待审批申请
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/edu/edu-all-records}"
+                       th:classappend="${#request.getRequestURI().contains('/edu/edu-all-records') ? 'active' : ''}">
+                        <i class="fa fa-history"></i> 所有借用记录
+                    </a>
+                </li>
+            </th:block>
+
+            <!-- 教师可见：教师专属菜单（带active高亮判断） -->
+            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_TEACHER') or #strings.contains(session.user.roleNames , '教师'))}">
+                <li>
+                    <a th:href="@{/teacher/apply-submit}"
+                       th:classappend="${#request.getRequestURI().contains('/teacher/apply-submit') ? 'active' : ''}">
+                        <i class="fa fa-pencil"></i> 教室借用申请
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/teacher/apply-my}"
+                       th:classappend="${#request.getRequestURI().contains('/teacher/apply-my') ? 'active' : ''}">
+                        <i class="fa fa-list"></i> 我的借用记录
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/teacher/apply-approval}"
+                       th:classappend="${#request.getRequestURI().contains('/teacher/apply-approval') ? 'active' : ''}">
+                        <i class="fa fa-gavel"></i> 学生申请审批
+                    </a>
+                </li>
+            </th:block>
+
+            <!-- 学生可见：学生专属菜单（带active高亮判断） -->
+            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_STUDENT') or #strings.contains(session.user.roleNames , '学生'))}">
+                <li>
+                    <a th:href="@{/student/classrooms}"
+                       th:classappend="${#request.getRequestURI().contains('/student/classrooms') ? 'active' : ''}">
+                        <i class="fa fa-search"></i> 可用教室查询
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/student/my-records}"
+                       th:classappend="${#request.getRequestURI().contains('/student/my-records') ? 'active' : ''}">
+                        <i class="fa fa-file-text-o"></i> 我的申请记录
+                    </a>
+                </li>
+            </th:block>
+        </ul>
+    </nav>
+</div>
+
+<!--<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">-->
+<!--<div th:fragment="commonNavigation">-->
+<!--    <style>-->
+<!--        /* 左侧菜单整体美化样式 */-->
+<!--        .side-navbar {-->
+<!--            background-color: #2f333e !important; /* 深色背景，替代纯白 */-->
+<!--            color: #fff !important;-->
+<!--            width: 220px !important;-->
+<!--            height: 100vh !important;-->
+<!--            position: fixed !important;-->
+<!--            top: 0 !important;-->
+<!--            left: 0 !important;-->
+<!--            padding-top: 20px !important;-->
+<!--            box-shadow: 2px 0 5px rgba(0,0,0,0.1) !important;-->
+<!--            overflow-y: auto !important;-->
+<!--        }-->
+<!--        nav.side-navbar {-->
+<!--            min-width: 200px !important; /* 你的需求：最小宽度200px（收窄菜单） */-->
+<!--            max-width: 200px !important;}-->
+
+<!--        /* 侧边栏头部（用户信息）样式 */-->
+<!--        .sidebar-header {-->
+<!--            padding: 0 20px 20px !important;-->
+<!--            border-bottom: 1px solid #444 !important;-->
+<!--            margin-bottom: 20px !important;-->
+<!--        }-->
+
+<!--        /* 用户信息样式 */-->
+<!--        .user-info {-->
+<!--            color: #ccc !important;-->
+<!--            font-size: 14px !important;-->
+<!--            line-height: 1.6 !important;-->
+<!--            text-align: center !important;-->
+<!--            margin-bottom: 10px !important;-->
+<!--        }-->
+
+<!--        .user-info span {-->
+<!--            color: #f8f9fa !important;-->
+<!--            font-weight: 500 !important;-->
+<!--        }-->
+
+<!--        /* 头像样式（优化圆形头像） */-->
+<!--        .avatar img {-->
+<!--            border-radius: 50% !important; /* 完美圆形 */-->
+<!--            width: 80px !important;-->
+<!--            height: 80px !important; /* 宽高一致，避免变形 */-->
+<!--            display: block !important;-->
+<!--            margin: 0 auto 10px !important;-->
+<!--            border: 2px solid #555 !important;-->
+<!--        }-->
+
+<!--        /* 菜单标题样式（Main） */-->
+<!--        .heading {-->
+<!--            display: block !important;-->
+<!--            padding: 0 20px !important;-->
+<!--            font-size: 12px !important;-->
+<!--            text-transform: uppercase !important;-->
+<!--            color: #999 !important;-->
+<!--            margin-bottom: 15px !important;-->
+<!--            letter-spacing: 1px !important;-->
+<!--        }-->
+
+<!--        /* 菜单列表样式 */-->
+<!--        .side-navbar .list-unstyled {-->
+<!--            padding-left: 0 !important;-->
+<!--            margin: 0 !important;-->
+<!--        }-->
+
+<!--        /* 单个菜单项样式 */-->
+<!--        .side-navbar li {-->
+<!--            list-style: none !important;-->
+<!--            margin: 5px 0 !important;-->
+<!--        }-->
+
+<!--        /* 菜单链接样式 */-->
+<!--        .side-navbar li a {-->
+<!--            color: #ccc !important;-->
+<!--            text-decoration: none !important;-->
+<!--            display: block !important;-->
+<!--            padding: 12px 20px !important;-->
+<!--            border-left: 3px solid transparent !important;-->
+<!--            transition: all 0.3s ease !important;-->
+<!--            font-size: 14px !important;-->
+<!--        }-->
+
+<!--        /* 菜单hover效果 */-->
+<!--        .side-navbar li a:hover {-->
+<!--            background-color: #444 !important;-->
+<!--            color: #fff !important;-->
+<!--            border-left-color: #007bff !important; /* 左侧蓝色高亮条 */-->
+<!--        }-->
+
+<!--        /* 移除多余div包裹，避免样式错乱 */-->
+<!--        .side-navbar .list-unstyled > div {-->
+<!--            display: contents !important;-->
+<!--        }-->
+<!--        /* 调整主内容区域的左内边距，避开侧边栏 */-->
+<!--        .page-content .content-inner {-->
+<!--            padding-left: 230px !important; /* 侧边栏宽度220px + 10px间距，避免遮挡 */-->
+<!--            padding-top: 10px !important; /* 轻微增加顶部间距，更美观 */-->
+<!--        }-->
+
+<!--        /* 优化表格容器的宽度，避免内容挤压 */-->
+<!--        .table-responsive {-->
+<!--            max-width: 100% !important;-->
+<!--            overflow-x: auto !important; /* 表格内容过长时自动横向滚动 */-->
+<!--        }-->
+
+<!--        /* 轻微调整侧边栏宽度（可选，若需更紧凑） */-->
+<!--        .side-navbar {-->
+<!--            width: 220px !important; /* 保持原宽度，仅确保与content-inner的padding-left匹配 */-->
+<!--        }-->
+<!--        /* 1. 新增active样式（显眼高亮） */-->
+<!--        .side-navbar li a.active {-->
+<!--            background-color: #e8f4ff !important; /* 浅蓝背景，醒目不刺眼 */-->
+<!--            color: #007bff !important; /* 蓝色文字 */-->
+<!--            border-left-color: #007bff !important; /* 左侧蓝色高亮条 */-->
+<!--            font-weight: 500 !important; /* 加粗突出 */-->
+<!--        }-->
+<!--    </style>-->
+
+<!--    &lt;!&ndash; Side Navbar &ndash;&gt;-->
+<!--    <nav class="side-navbar">-->
+<!--        &lt;!&ndash; Sidebar Header&ndash;&gt;-->
+<!--        <div class="sidebar-header d-flex align-items-center flex-column">-->
+<!--            &lt;!&ndash; 右上角用户信息展示 &ndash;&gt;-->
+<!--            <div class="user-info" th:if="${session.user != null}">-->
+<!--                <span>您好，</span>-->
+<!--                <span th:text="${session.user.roleNames}">学生</span>：-->
+<!--                <span th:text="${session.user.realName}">李强</span>-->
+<!--            </div>-->
+<!--            &lt;!&ndash; 圆形头像（优化样式） &ndash;&gt;-->
+<!--            <div class="avatar" th:if="${session.studentAvatar}">-->
+<!--                <img id="circleImg" th:src="@{/}+${session.studentAvatar}" alt="用户头像">-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <span class="heading">核心功能</span>-->
+<!--        <ul class="list-unstyled">-->
+<!--            &lt;!&ndash; 所有角色都可见：首页 &ndash;&gt;-->
+<!--            <li><a th:href="@{/index}"> <i class="fa fa-home"></i> 首页</a></li>-->
+
+<!--            &lt;!&ndash; 管理员可见：所有菜单（管理员标识：假设角色编码包含"ADMIN"，可根据实际调整） &ndash;&gt;-->
+<!--            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_ADMIN') or #strings.contains(session.user.roleNames, '管理员'))}">-->
+<!--                <li><a th:href="@{/teacher/apply-submit}"> <i class="fa fa-pencil"></i> 教室借用申请</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-my}"> <i class="fa fa-list"></i> 我的借用记录</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-approval}"> <i class="fa fa-gavel"></i> 学生申请审批</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-submit}"> <i class="fa fa-pencil"></i> 教室借用申请</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-my}"> <i class="fa fa-list"></i> 我的借用记录</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-approval}"> <i class="fa fa-gavel"></i> 学生申请审批</a></li>-->
+<!--                <li><a th:href="@{/edu/classroom-approve}"> <i class="fa fa-check-square-o"></i> 教室借用审批管理</a></li>-->
+<!--                <li><a th:href="@{/edu/edu-stats}"> <i class="fa fa-bar-chart"></i> 借用数据统计</a></li>-->
+<!--                <li><a th:href="@{/edu/edu-pending}"> <i class="fa fa-clock-o"></i> 待审批申请</a></li>-->
+<!--                <li><a th:href="@{/edu/edu-all-records}"> <i class="fa fa-history"></i> 所有借用记录</a></li>-->
+<!--                <li><a th:href="@{/admin/userManager}"> <i class="fa fa-users"></i> 用户管理</a></li>-->
+<!--                <li><a th:href="@{/admin/classroomManager}"> <i class="fa fa-building"></i> 教室管理</a></li>-->
+<!--            </th:block>-->
+
+<!--            &lt;!&ndash; 2. 教务员可见：仅edu前缀专属菜单（新增教务员角色判断） &ndash;&gt;-->
+<!--            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_EDUCATIONAL_STAFF') or #strings.contains(session.user.roleNames , '教务员'))}">-->
+<!--                <li><a th:href="@{/edu/classroom-approve}"> <i class="fa fa-check-square-o"></i> 教室借用审批管理</a></li>-->
+<!--                <li><a th:href="@{/edu/edu-stats}"> <i class="fa fa-bar-chart"></i> 借用数据统计</a></li>-->
+<!--                <li><a th:href="@{/edu/edu-pending}"> <i class="fa fa-clock-o"></i> 待审批申请</a></li>-->
+<!--                <li><a th:href="@{/edu/edu-all-records}"> <i class="fa fa-history"></i> 所有借用记录</a></li>-->
+<!--            </th:block>-->
+
+<!--            &lt;!&ndash; 教师可见：教师专属菜单（角色编码包含"TEACHER"或角色名包含"教师"） &ndash;&gt;-->
+<!--            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_TEACHER') or #strings.contains(session.user.roleNames , '教师'))}">-->
+<!--                <li><a th:href="@{/teacher/apply-submit}"> <i class="fa fa-pencil"></i> 教室借用申请</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-my}"> <i class="fa fa-list"></i> 我的借用记录</a></li>-->
+<!--                <li><a th:href="@{/teacher/apply-approval}"> <i class="fa fa-gavel"></i> 学生申请审批</a></li>-->
+<!--            </th:block>-->
+
+<!--            &lt;!&ndash; 学生可见：学生专属菜单（角色编码包含"STUDENT"或角色名包含"学生"） &ndash;&gt;-->
+<!--            <th:block th:if="${session.user != null and (#strings.contains(session.role_code, 'ROLE_STUDENT') or #strings.contains(session.user.roleNames , '学生'))}">-->
+<!--                <li><a th:href="@{/student/classrooms}"> <i class="fa fa-search"></i> 可用教室查询</a></li>-->
+<!--                <li><a th:href="@{/student/my-records}"> <i class="fa fa-file-text-o"></i> 我的申请记录</a></li>-->
+<!--            </th:block>-->
+<!--        </ul>-->
+<!--    </nav>-->
+<!--</div>-->

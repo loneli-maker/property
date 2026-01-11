@@ -1,0 +1,123 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="commonNavigation">
+    <!-- Side Navbar -->
+    <nav class="side-navbar">
+        <!-- Sidebar Header-->
+        <div class="sidebar-header d-flex align-items-center">
+            <style>
+                #circleImg{
+                    border-radius: 50px;
+                    width:80px;
+                    height:100px;
+                }
+            </style>
+            <!-- 新增：右上角用户信息展示 -->
+            <div class="user-info" th:if="${session.user != null}">
+                <span>您好，</span>
+                <span th:text="${session.user.roleNames}">学生</span>：
+                <span th:text="${session.user.realName}">李强</span>
+                <span th:text="${session.role_code}">李强</span>
+            </div>
+            <!--            <div class="avatar"><img id="circleImg" th:src="@{/}+${session.studentAvatar}" ></div>-->
+        </div>
+
+        <span class="heading">Main</span>
+        <ul class="list-unstyled">
+
+            <li><a th:href="@{/index}"></i>首页</a></li>
+            <!--            老师功能开始-->
+            <div>
+                <li><a th:href="@{/student/classrooms}">教室列表</a></li>
+                <li><a th:href="@{/student/my-records}">我的申请记录</a></li>
+
+                <!--                <li><a href="/admin/index">首页</a></li>-->
+                <li><a th:href="@{/admin/userManager}">用户管理</a></li>
+                <li><a th:href="@{/admin/classroomManager}">教室管理</a></li>
+                <!--                <li><a th:href="@{/admin/borrowRecord}">借用记录</a></li>-->
+                <li><a th:href="@{/edu/classroom-approve}">教室借用审批管理</a></li>
+
+                <li><a th:href="@{/edu/edu-stats}">借用统计页</a></li>
+                <li><a th:href="@{/edu/edu-pending}">待审批申请</a></li>
+                <li><a th:href="@{/edu/edu-all-records}">所有借用记录</a></li>
+
+                <li><a th:href="@{/teacher/apply-submit}">教师申请提交</a></li>
+                <li><a th:href="@{/teacher/apply-my}">教师查看本人申请</a></li>
+                <li><a th:href="@{/teacher/apply-approval}">教师审批申请</a></li>
+
+                <li><a th:href="@{/projectAdd}">添加项目</a></li>
+                <li><a th:href="@{/gonggao}"> <i class="fa fa-adn"></i>最新公告</a>
+                <li><a href="#article" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-keyboard-o"></i>项目管理</a>
+                    <ul id="article" class="collapse list-unstyled ">
+
+                    </ul>
+                </li>
+
+                <li><a href="#teacher" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-user"></i>教师管理</a>
+                    <ul id="teacher" class="collapse list-unstyled ">
+                        <li><a th:href="@{/queryAllneedguideApply}">待指导项目列表</a></li>
+                        <li><a th:href="@{/projectAdd}">添加项目</a></li>
+                    </ul>
+                </li>
+            </div>
+            <!--            老师功能结束-->
+            <!--            评审员功能开始-->
+            <div th:if="${session.role=='adju'}">
+                <!--            <li><a href="#link" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-link"></i>评审员管理</a>-->
+                <!--                <ul id="link" class="collapse list-unstyled ">-->
+                <!--&lt;!&ndash;                    <li><a th:href="@{/applylist}">分配评审员</a></li>&ndash;&gt;-->
+                <!--                    <li><a th:href="@{/AddAdjuServlet1}">分配评审员</a></li>-->
+                <!--                    <li><a th:href="@{/allotedit}">新增友情链接</a></li>-->
+                <!--                </ul>-->
+                <!--            </li>-->
+                <li><a th:href="@{/gonggao}"> <i class="fa fa-adn"></i>最新公告</a>
+                <li><a th:href="@{/listneed}"> <i class="icon-mail"></i>打分管理</a></li>
+            </div>
+            <!--            评审员功能结束-->
+
+            <!--            学生功能开始-->
+            <div th:if="${session.role=='student'}">
+                <li><a th:href="@{/gonggao}"> <i class="fa fa-adn"></i>最新公告</a>
+                <li><a href="#tag" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-list"></i>系统管理</a>
+                    <ul id="tag" class="collapse list-unstyled ">
+                        <li><a th:href="@{/stushenbao1}">自主申报项目</a></li>
+                        <li><a th:href="@{/applylist2}">辅助申报项目</a></li>
+                        <!--                        <li><a th:href="@{/applylist1}">辅助申报项目</a></li>-->
+                        <li><a th:href="@{/querymyapply}">查看已申报项目</a></li>
+                    </ul>
+                </li>
+
+                <!--                <li><a th:href="@{/index}"> <i class="icon-home"></i>首页</a></li>-->
+                <li><a href="#user" aria-expanded="false" data-toggle="collapse"> <i class="icon-user"></i>个人管理</a>
+                    <ul id="user" class="collapse list-unstyled ">
+                        <li><a th:href="@{/queryStuInfo}">查看个人信息</a></li>
+                        <li><a th:href="@{/cpassword}">修改密码</a></li>
+                    </ul>
+                </li>
+            </div>
+            <!--            学生功能结束-->
+            <!--            管理员功能开始-->
+            <div th:if="${session.role=='admin'}">
+                <li><a th:href="@{/gonggao}"> <i class="fa fa-adn"></i>最新公告</a>
+                <li><a href="#role" aria-expanded="false" data-toggle="collapse"> <i class="icon-user"></i>用户管理</a>
+                    <ul id="role" class="collapse list-unstyled ">
+                        <li><a th:href="@{/selectAllStudentList}">学生列表</a></li>
+                        <li><a th:href="@{/teacherList}">教师管理</a></li>
+                        <li><a th:href="@{/adjuList}">评审员管理</a></li>
+                    </ul>
+                </li>
+                <li><a th:href="@{/projectlist}"><i class="fa fa-th-list"></i>项目列表</a></li>
+                <li><a href="#link" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-link"></i>评审员管理</a>
+                    <ul id="link" class="collapse list-unstyled ">
+                        <!--                    <li><a th:href="@{/applylist}">分配评审员</a></li>-->
+                        <li><a th:href="@{/AddAdjuServlet1}">分配评审员</a></li>
+                        <!--                        <li><a th:href="@{/allotedit}">新增友情链接</a></li>-->
+                    </ul>
+                </li>
+                <li><a th:href="@{/selectAllpass}"><i class="fa fa-database"></i>查看已通过项目</a></li>
+                <li><a th:href="@{/cpassword}"><i class="fa fa-newspaper-o"></i>修改密码</a></li>
+                <li><a th:href="@{/login}"> <i class="icon-interface-windows"></i>Login page </a></li>
+                <!--                管理员功能结束-->
+            </div>
+        </ul>
+    </nav>
+</div>

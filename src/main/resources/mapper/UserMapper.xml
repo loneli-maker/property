@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.UserMapper">
+
+    <resultMap id="userResultMap" type="com.edu.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="status" column="status"/>
+        <!-- 关键：手动映射下划线字段到驼峰属性 -->
+        <result column="real_name" property="realName"/>
+        <result column="role_names" property="roleNames"/>
+<!--        <collection property="roles" ofType="com.edu.entity.Role" resultMap="roleResultMap"/>-->
+        <!-- 关联角色：一个用户对应多个角色 -->
+        <collection property="roleList" ofType="com.edu.entity.Role">
+            <id property="id" column="role_id" />
+            <result property="roleCode" column="role_code" />
+            <result property="roleName" column="role_name" />
+            <result property="roleDesc" column="role_desc" />
+
+            <!-- 关联权限：一个角色对应多个权限 -->
+            <collection property="permissionList" ofType="com.edu.entity.Permission">
+                <id property="id" column="perm_id" />
+                <result property="permCode" column="perm_code" />
+                <result property="permName" column="perm_name" />
+                <result property="url" column="url" />
+                <result property="method" column="method" />
+            </collection>
+        </collection>
+    </resultMap>
+
+    <resultMap id="roleResultMap" type="com.edu.entity.Role">
+        <id property="id" column="role_id"/>
+        <result property="roleCode" column="role_code"/>
+        <result property="roleName" column="role_name"/>
+        <result property="roleDesc" column="role_desc"/>
+        <collection property="permissions" ofType="com.edu.entity.Permission" resultMap="permissionResultMap"/>
+    </resultMap>
+
+    <resultMap id="permissionResultMap" type="com.edu.entity.Permission">
+        <id property="id" column="perm_id"/>
+        <result property="permCode" column="perm_code"/>
+        <result property="permName" column="perm_name"/>
+        <result property="url" column="url"/>
+        <result property="method" column="method"/>
+    </resultMap>
+<!--    以下是后后面生成的usermapper的xml语句-->
+<!--    <select id="selectByUsername" resultMap="userResultMap">-->
+<!--        SELECT-->
+<!--            u.id, u.username, u.password, u.status,-->
+<!--            r.id AS role_id, r.role_code, r.role_name, r.role_desc,-->
+<!--            p.id AS perm_id, p.perm_code, p.perm_name, p.url, p.method-->
+<!--        FROM sys_user u-->
+<!--                 LEFT JOIN sys_user_role ur ON u.id = ur.user_id-->
+<!--                 LEFT JOIN sys_role r ON ur.role_id = r.id-->
+<!--                 LEFT JOIN sys_role_permission rp ON r.id = rp.role_id-->
+<!--                 LEFT JOIN sys_permission p ON rp.perm_id = p.id-->
+<!--        WHERE u.username = #{username}-->
+<!--    </select>-->
+
+    <select id="selectByUsername" resultMap="userResultMap">
+        SELECT
+            u.id, u.username, u.password, u.status,u.real_name,u.role_names,
+            r.id AS role_id, r.role_code, r.role_name, r.role_desc,
+            p.id AS perm_id, p.perm_code, p.perm_name, p.url, p.method
+        FROM sys_user u
+                 LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+                 LEFT JOIN sys_role r ON ur.role_id = r.id
+                 LEFT JOIN sys_role_permission rp ON r.id = rp.role_id
+                 LEFT JOIN sys_permission p ON rp.perm_id = p.id
+        WHERE u.username = #{username}
+    </select>
+    <select id="selectRolesByUserId" parameterType="Long" resultType="com.edu.entity.Role">
+        SELECT r.id, r.role_code, r.role_name, r.role_desc
+        FROM sys_role r
+                 JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+    </select>
+
+
+
+    <select id="selectAll" resultType="com.edu.entity.User">
+        SELECT id, username, password, real_name, status, create_time
+        FROM sys_user
+    </select>
+    <!--    以上是后后面生成的usermapper的xml语句-->
+
+    <!-- 更新用户状态 -->
+    <update id="updateStatus" parameterType="com.edu.entity.User">
+        UPDATE sys_user
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 新增用户 -->
+    <insert id="insert" parameterType="com.edu.entity.User">
+        INSERT INTO sys_user (username, password, real_name, phone, status)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{status})
+    </insert>
+
+    <!-- 给用户分配角色 -->
+    <insert id="insertUserRole">
+        INSERT INTO sys_user_role (user_id, role_id)
+        VALUES (#{param1}, #{param2})
+    </insert>
+</mapper>
